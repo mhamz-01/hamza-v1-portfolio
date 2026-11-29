@@ -94,6 +94,8 @@ export type Product = {
     realtime: string; // the live channel drawn under the diagram
     images: { src: string; alt: string; label: string; w: number; h: number }[];
     note?: string; // a link back to something else on the page
+    /** Shown instead of the first screenshot on the home page: the whole system, layer on layer (back to front). */
+    system?: { label: string; host: string; src: string; alt: string }[];
   };
 };
 
@@ -135,14 +137,84 @@ export const products: Product[] = [
     },
   },
   {
-    slug: "product-2",
-    name: "[Product 2]",
-    problem: "[The problem it solves, in the client’s words]",
-    summary: "[What Hamza built and owned, in two sentences]",
-    stack: ["React", "Express", "Supabase"], // TODO confirm
-    phases: ["discover", "build", "ship"],
-    users: "[N active users]",
-    outcome: "[Outcome with a number]",
+    slug: "almahdrah",
+    name: "Al-Mahdrah",
+    problem: "An online academy with no central system, and almost no budget for one.",
+    summary:
+      "A full-stack learning platform for Al-Mahdrah Islamic Academy: a public site that brings in students, a student portal for courses, attendance, weekly streaks and tasks, and an admin panel that runs the academy, all in one Next.js app. Missed a class? The recording is linked overnight and an email reminds the student to catch up. An AI pipeline turns uncaptioned YouTube lectures into reviewed study notes.",
+    stack: ["Next.js", "TypeScript", "Supabase", "Vercel Cron", "Resend", "Gemini + OpenAI"],
+    phases: ["discover", "design", "build", "ship"],
+    users: "Live · 5–15 students every day",
+    outcome: "Forms, chat threads and spreadsheets replaced by one system that 5–15 students open every day to watch lectures and mark attendance.",
+    url: "https://www.almahdrah.com",
+    year: "2026",
+    featured: {
+      tagline: "A whole academy, run from one place, on almost no budget.",
+      audience: "Al-Mahdrah Islamic Academy: weekly live classes, public courses and mentored 1:1 programmes, taught online.",
+      pain: "Classes ran every week, but nothing was central. Sign-ups came through forms, notices went out in chat groups, attendance lived in someone’s head, and the academy couldn’t justify paying for a full LMS.",
+      approach: [
+        { k: "Cost first", v: "Serverless all the way: no server sits idle and bills the academy. It runs only when a student or admin uses it." },
+        { k: "Light, not lite", v: "Only what a small academy uses every day: courses, attendance, tasks, a calendar, an admin desk. No LMS feature walls." },
+        { k: "Fits how they already work", v: "Students still join through the community and a form. Approved students get a portal account, so nothing about joining had to change." },
+        { k: "Ship, then listen", v: "Live with real students, with feedback rounds still going. Each round ships as the next version." },
+      ],
+      features: ["Public site, demo booking & reviews", "Student & admin portals", "Attendance & weekly streaks", "Catch-up recordings", "AI lecture notes", "Scheduled email reminders", "Tasks, kanban & file uploads", "Per-date class cancelling", "Password reset by emailed code", "Light & dark mode"],
+      architecture: [
+        { layer: "App", tech: "Next.js + edge middleware", role: "Public, student and admin route groups in one deploy; 47 API handlers do every write" },
+        { layer: "Jobs", tech: "Vercel Cron", role: "Course sync nightly, plan reminders every morning, a digest on Mondays" },
+        { layer: "Data", tech: "Supabase Postgres", role: "RLS on with no public policies; service-role access only; 32 versioned migrations" },
+      ],
+      realtime: "Gemini + OpenAI for notes · Resend for email · YouTube RSS for lessons · Storage for uploads",
+      system: [
+        { label: "Public site", host: "almahdrah.com/courses", src: "/work/almahdrah/site-course.webp", alt: "Al-Mahdrah public site: the Tafsir of the Qur'an course page with a Book a free demo button" },
+        { label: "Admin portal", host: "almahdrah.com/admin", src: "/work/almahdrah/a-students-light.webp", alt: "Al-Mahdrah admin portal: the students list with each student's weekly streak, catch-up progress and last missed class" },
+        { label: "Student portal", host: "almahdrah.com/student", src: "/work/almahdrah/s-home-dark.webp", alt: "Al-Mahdrah student portal in dark mode: a 12-week streak marked at risk, this week's classes, and the lesson to continue" },
+      ],
+      images: [
+        { label: "Home", src: "/work/almahdrah/home.webp", w: 1728, h: 1080, alt: "Al-Mahdrah home page: the headline Study deen rigorously, a Book your free class button and a 5.0 rating from 43 students and parents" },
+        { label: "Journey", src: "/work/almahdrah/journey.webp", w: 1728, h: 1080, alt: "Al-Mahdrah course journey: a carousel of six live weekly courses, showing Tafsir of Surah Al-Baqarah, every Monday after Isha" },
+        { label: "Schedule", src: "/work/almahdrah/schedule.webp", w: 1728, h: 1080, alt: "Al-Mahdrah weekly path: four evenings of live classes, Monday to Friday, drawn as stops on a path with the next class highlighted" },
+        { label: "Programmes", src: "/work/almahdrah/programmes.webp", w: 1728, h: 1080, alt: "Al-Mahdrah mentored programmes: Noorani Qaida and Islamic Studies cards, guided courses with a teacher" },
+      ],
+    },
+  },
+  {
+    slug: "guidedpathway",
+    name: "GuidedPathway",
+    problem: "A study circle run from WhatsApp groups, payment screenshots and spreadsheets.",
+    summary:
+      "A three-portal platform for a community study circle. Managers run attendance, contribution review, accounts, volunteers, sports events and automated email reminders. Volunteers check in to class and send their monthly contribution. Students follow an online Tafsir course with lectures, streaks and Q&A.",
+    stack: ["Next.js", "TypeScript", "Supabase", "Resend", "Vercel Cron"],
+    phases: ["discover", "design", "build", "ship"],
+    users: "In production · Aug 2026 – now",
+    outcome: "Roll calls, payment screenshots and a spreadsheet ledger replaced by one phone-first app with three portals and a daily reminder job.",
+    year: "2026",
+    featured: {
+      tagline: "A study circle, run from one phone-first app.",
+      audience: "A weekly halaqah (Islamic study circle): organisers, the volunteers who attend in person, and the learners on its online Tafsir course.",
+      pain: "Attendance was a roll call someone typed up. Contributions arrived as payment screenshots in chat and were ticked off a list by hand. Nobody could see who had stopped coming or who was behind, and the new online course had no budget for a learning platform.",
+      approach: [
+        { k: "Phone first", v: "Volunteers check in from their seat. On small screens the side menu becomes a bottom tab bar and only the content scrolls." },
+        { k: "One rule, one place", v: "Streaks, marking windows and reminder dates are pure functions shared by server and screen, so what the manager sees is what the system does." },
+        { k: "Trust the server, not the client", v: "The role check lives in one middleware file; handlers get the caller’s identity from it, never from the request body." },
+        { k: "Free tier, on purpose", v: "Email sends count against a daily budget with a safety margin, so the circle never pays for going over." },
+      ],
+      features: ["Manager, volunteer & student portals", "Topic-based self check-in", "Contribution review with receipts", "Accounts ledger", "Daily email reminders", "Online Tafsir course", "Sports events & live posters", "Insights & streaks"],
+      architecture: [
+        { layer: "Frontend", tech: "Next.js 16 + SWR", role: "Three portals and two public sign-up pages, in feature folders" },
+        { layer: "Server", tech: "Edge middleware + services", role: "Role check at the edge; thin route handlers, zod-validated, calling services" },
+        { layer: "Data", tech: "Supabase Postgres", role: "Repositories are the only layer that queries; receipts in Storage, 20 migrations" },
+      ],
+      realtime: "Vercel Cron, daily at 10 AM PKT · Resend for email · YouTube for lectures",
+      system: [
+        { label: "Manager", host: "guidedpathway · manager", src: "/work/guidedpathway/m-home.webp", alt: "GuidedPathway manager dashboard: volunteers, Rs. 9,000 collected, 3 payments to review and 4 classes held this month, with quick actions" },
+        { label: "Volunteer", host: "guidedpathway · volunteer", src: "/work/guidedpathway/v-today.webp", alt: "GuidedPathway volunteer Today screen: marked present at the Seerah halaqah, a Tafsir class to catch up on and this month's contribution pending" },
+        { label: "Student", host: "guidedpathway · student", src: "/work/guidedpathway/s-home.webp", alt: "GuidedPathway student home: the next Tafsir class, a 5-week streak, lectures to continue and important updates" },
+      ],
+      images: [
+        { label: "Manager", src: "/work/guidedpathway/m-home.webp", w: 1728, h: 1080, alt: "GuidedPathway manager dashboard" },
+      ],
+    },
   },
   {
     slug: "product-3",
@@ -395,6 +467,8 @@ export const sections = [
  */
 export const projectPages = [
   { slug: "easyflow", name: "EasyFlow", kind: "Product", line: "Project management in fewer clicks, with less clutter." },
+  { slug: "almahdrah", name: "Al-Mahdrah", kind: "Product", line: "A whole academy, run from one place, on almost no budget." },
+  { slug: "guidedpathway", name: "GuidedPathway", kind: "Product", line: "A study circle, run from one phone-first app." },
   { slug: "easyflow-whiteboard", name: "EasyFlow Whiteboard", kind: "npm package", line: libraries[0].tagline },
   { slug: "easyflow-texteditor", name: "EasyFlow Editor", kind: "npm package", line: libraries[1].tagline },
 ].map((p) => ({ ...p, href: `/work/${p.slug}/` }));

@@ -2,6 +2,7 @@ import Link from "next/link";
 import DotField from "@/components/DotField";
 import ScrollFX from "@/components/ScrollFX";
 import StreamLine from "@/components/StreamLine";
+import SystemStack from "@/components/SystemStack";
 import {
   ossStory,
   projectHref,
@@ -257,13 +258,13 @@ export default function Home() {
               const href = projectHref(p.slug);
               return (
                 <article key={p.slug} className="ov-feature" aria-labelledby={`ov-${p.slug}`} data-reveal>
-                  <MiniShot {...f.images[0]} />
+                  {f.system ? <SystemStack layers={f.system} /> : <MiniShot {...f.images[0]} />}
                   <div className="ov-feature-body">
                     <p className="label ov-meta">
                       <span className="c-signal">CASE_{String(i + 1).padStart(2, "0")}</span>
                       <span className="users"><span className="dot dot-live" aria-hidden="true" />{p.users}</span>
                     </p>
-                    <h3 id={`ov-${p.slug}`} className="ov-name">{p.name}</h3>
+                    <h3 id={`ov-${p.slug}`} className="ov-name" style={{ "--len": p.name.length } as React.CSSProperties}>{p.name}</h3>
                     <p className="ov-tag">{f.tagline}</p>
                     <p className="ov-sum">{f.audience}</p>
                     <p className="label ov-stack">{p.stack.join(" · ")}</p>

@@ -94,6 +94,67 @@ export default function ProjectFX() {
         ScrollTrigger.create({ trigger: li, start: "top 80%", onEnter: () => li.classList.remove("is-off"), onLeaveBack: () => li.classList.add("is-off") });
       });
 
+      // Al-Mahdrah: the system stack starts as one pile and fans into site, admin and student as you scroll
+      gsap.utils.toArray<HTMLElement>(".sys[data-fan]").forEach((el) => {
+        gsap.fromTo(el, { "--fan": 0.15 }, {
+          "--fan": 1, ease: "power2.out",
+          scrollTrigger: { trigger: el, start: "top 95%", end: "center 45%", scrub: 0.6 },
+        });
+      });
+
+      // Al-Mahdrah: one missed class, step by step: the line fills and each step lights as it's reached
+      const flow = document.querySelector<HTMLElement>(".am-flow");
+      if (flow) {
+        const steps = gsap.utils.toArray<HTMLElement>(".am-flow-step");
+        const fill = flow.querySelector<HTMLElement>(".am-flow-line i");
+        const set = (p: number) => {
+          fill?.style.setProperty("--fill", String(p));
+          steps.forEach((s, i) => s.classList.toggle("is-lit", p >= i / Math.max(1, steps.length - 1) - 0.02));
+        };
+        set(0);
+        ScrollTrigger.create({ trigger: flow, start: "top 65%", end: "bottom 60%", scrub: 0.4, onUpdate: (s) => set(s.progress) });
+      }
+
+      // Al-Mahdrah: hero prompts and the public-site wall drift at their own speed
+      gsap.utils.toArray<HTMLElement>("[data-speed]").forEach((el) => {
+        const sp = Number(el.dataset.speed || 0);
+        gsap.fromTo(el, { y: () => -sp * 300 }, {
+          y: () => sp * 300, ease: "none",
+          scrollTrigger: { trigger: el.closest("figure") || el, start: "top bottom", end: "bottom top", scrub: true, invalidateOnRefresh: true },
+        });
+      });
+
+      // Al-Mahdrah: each portal's login screen wipes up to show what's behind it
+      gsap.utils.toArray<HTMLElement>(".am-door-login").forEach((el) => {
+        gsap.fromTo(el, { clipPath: "inset(0% 0% 0% 0%)" }, {
+          clipPath: "inset(0% 0% 100% 0%)", ease: "power1.inOut",
+          scrollTrigger: { trigger: el.parentElement, start: "top 70%", end: "center 45%", scrub: 0.5 },
+        });
+      });
+
+      // Al-Mahdrah: the scattered tools get struck off one by one
+      const beforeItems = gsap.utils.toArray<HTMLElement>(".am-before li");
+      if (beforeItems.length) {
+        beforeItems.forEach((li) => li.classList.add("is-on"));
+        ScrollTrigger.create({
+          trigger: ".am-swap", start: "top 75%", end: "bottom 45%", scrub: true,
+          onUpdate: (s) => beforeItems.forEach((li, i) => li.classList.toggle("is-on", s.progress < (i + 1) / (beforeItems.length + 1))),
+        });
+      }
+
+      // Al-Mahdrah: the student's path fills, ticking each stop as the line reaches it
+      const amPath = document.querySelector<HTMLElement>(".am-path");
+      if (amPath) {
+        const stops = gsap.utils.toArray<HTMLElement>(".am-stop");
+        const line = amPath.querySelector<HTMLElement>(".am-line i");
+        const set = (p: number) => {
+          line?.style.setProperty("--fill", String(p));
+          stops.forEach((s, i) => s.classList.toggle("is-todo", p < i / Math.max(1, stops.length - 1) - 0.001));
+        };
+        set(0);
+        ScrollTrigger.create({ trigger: amPath, start: "top 70%", end: "bottom 45%", scrub: 0.4, onUpdate: (s) => set(s.progress) });
+      }
+
       // Whiteboard: the canvas grid drifts under the page, connectors draw between the story notes
       const canvas = document.querySelector<HTMLElement>(".wb-page");
       if (canvas) {
