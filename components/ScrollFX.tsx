@@ -86,19 +86,6 @@ export default function ScrollFX() {
         });
       });
 
-      // 03 Products: horizontal track on wide screens
-      const mm = gsap.matchMedia();
-      mm.add("(min-width: 900px)", () => {
-        const track = document.querySelector<HTMLElement>(".work-track");
-        const pin = document.querySelector<HTMLElement>(".work-pin");
-        if (!track || !pin) return;
-        const dist = () => Math.max(0, track.scrollWidth - pin.clientWidth);
-        gsap.to(track, {
-          x: () => -dist(), ease: "none",
-          scrollTrigger: { trigger: pin, start: "top top", end: () => `+=${dist()}`, pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1 },
-        });
-      });
-
       // 04 Experience: the line draws, each role lights up as it passes
       const tlist = document.querySelector<HTMLElement>(".timeline");
       if (tlist) {

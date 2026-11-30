@@ -2,7 +2,8 @@ import Link from "next/link";
 import DotField from "@/components/DotField";
 import ScrollFX from "@/components/ScrollFX";
 import StreamLine from "@/components/StreamLine";
-import SystemStack from "@/components/SystemStack";
+import LaptopMockup from "@/components/LaptopMockup";
+import PhoneMockup from "@/components/PhoneMockup";
 import {
   ossStory,
   projectHref,
@@ -12,18 +13,15 @@ import {
   stack,
   products,
   libraries,
-  mobileApps,
   experience,
   writings,
   faqs,
   sections,
   certifications,
   isPlaceholder,
-  type Phase,
 } from "@/content/site";
 import { homeGraph, toJsonLd } from "@/lib/structured-data";
 
-const phaseLabel: Record<Phase, string> = { discover: "01 Discover", design: "02 Design", build: "03 Build", ship: "04 Ship" };
 
 // phrases in the manifesto that pick up a phase colour as they light up
 const highlights: [string, string][] = [
@@ -111,6 +109,9 @@ function ReasonVisual({ i }: { i: number }) {
 }
 
 /** A screenshot in a small browser frame, for the overview cards. */
+/** "Four", not "4", at the start of a heading. */
+const countWord = (n: number) => ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"][n] ?? String(n);
+
 function MiniShot({ src, alt, w, h }: { src: string; alt: string; w: number; h: number }) {
   return (
     <div className="mini-shot">
@@ -124,7 +125,6 @@ function MiniShot({ src, alt, w, h }: { src: string; alt: string; w: number; h: 
 export default function Home() {
   const published = writings.filter((w) => w.published);
   const featuredProducts = products.filter((p) => p.featured);
-  const otherProducts = products.filter((p) => !p.featured);
   const email = isPlaceholder(person.email) ? null : person.email;
 
   return (
@@ -251,64 +251,43 @@ export default function Home() {
         <section id="work" className="work" data-scene="3" aria-labelledby="work-title">
           <div className="wrap">
             <p className="label">03 / Products</p>
-            <h2 id="work-title" className="h2" data-reveal>Products with real users, taken from first call to launch.</h2>
+            <h2 id="work-title" className="h2 ov-h2" data-reveal>{countWord(featuredProducts.length)} products I built end to end, from the first idea to a working app.</h2>
+            <p className="ov-lede" data-reveal>Platforms for clients, a final-year team project and my own mobile app. Open any of them for the full case study.</p>
 
-            {featuredProducts.map((p, i) => {
-              const f = p.featured!;
-              const href = projectHref(p.slug);
-              return (
-                <article key={p.slug} className="ov-feature" aria-labelledby={`ov-${p.slug}`} data-reveal>
-                  {f.system ? <SystemStack layers={f.system} /> : <MiniShot {...f.images[0]} />}
-                  <div className="ov-feature-body">
-                    <p className="label ov-meta">
-                      <span className="c-signal">CASE_{String(i + 1).padStart(2, "0")}</span>
-                      <span className="users"><span className="dot dot-live" aria-hidden="true" />{p.users}</span>
-                    </p>
-                    <h3 id={`ov-${p.slug}`} className="ov-name" style={{ "--len": p.name.length } as React.CSSProperties}>{p.name}</h3>
-                    <p className="ov-tag">{f.tagline}</p>
-                    <p className="ov-sum">{f.audience}</p>
-                    <p className="label ov-stack">{p.stack.join(" · ")}</p>
-                    <div className="ov-actions">
-                      {href && <Link className="btn btn-signal" href={href}>Read the case study →</Link>}
-                      {p.url && <a className="btn" href={p.url} rel="noopener">Visit site ↗</a>}
+            <ul className="ov-grid">
+              {featuredProducts.map((p, i) => {
+                const f = p.featured!;
+                const href = projectHref(p.slug);
+                return (
+                  <li key={p.slug} className="ov-feature" data-reveal data-delay={(i % 2) * 0.08}>
+                    <div className="ov-stage">
+                      {f.device === "phone"
+                        ? <PhoneMockup intro={f.intro} screen={f.cover ?? f.images[0]} accent={f.accent} />
+                        : <LaptopMockup intro={f.intro} screen={f.cover ?? f.images[0]} accent={f.accent} />}
                     </div>
-                  </div>
-                </article>
-              );
-            })}
+                    <div className="ov-feature-body">
+                      <p className="label ov-meta">
+                        <span className="c-signal">CASE_{String(i + 1).padStart(2, "0")}</span>
+                        <span className="users"><span className={/^(Live|In production)/.test(p.users) ? "dot dot-live" : "dot"} aria-hidden="true" />{p.users}</span>
+                      </p>
+                      <h3 className="ov-name" style={{ "--len": p.name.length } as React.CSSProperties}>
+                        {href ? <Link className="ov-link" href={href}>{p.name}</Link> : p.name}
+                      </h3>
+                      <p className="ov-tag">{f.tagline}</p>
+                      <p className="label ov-stack">{p.stack.slice(0, 3).join(" · ")}</p>
+                      <div className="ov-actions label">
+                        {href && <span className="ov-go" aria-hidden="true">Read the case study →</span>}
+                        {p.url
+                          ? <a className="ov-visit" href={p.url} rel="noopener">Visit site ↗</a>
+                          : <span className="ov-private">{p.linkNote ?? "Private app"}</span>}
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
 
-          {otherProducts.length > 0 && (
-          <div className="work-pin">
-            <div className="wrap work-head">
-              <p className="label">More products</p>
-            </div>
-            <div className="work-track">
-              {otherProducts.map((p, i) => (
-                <article key={p.slug} className="product card" aria-labelledby={`p-${p.slug}`}>
-                  <div className="product-top">
-                    <span className="label">CASE_{String(i + 1 + featuredProducts.length).padStart(2, "0")}</span>
-                    <span className="label">{p.stack.join(" · ")}</span>
-                  </div>
-                  <p className="users label"><span className="dot dot-live" aria-hidden="true" />{p.users}</p>
-                  <p className="product-name label c-signal">{p.name}</p>
-                  <h3 id={`p-${p.slug}`}>{p.problem}</h3>
-                  <p className="product-sum">{p.summary}</p>
-                  <ul className="phases" aria-label="Phases owned">
-                    {p.phases.map((ph) => (
-                      <li key={ph} className={`phase c-${ph}`}><span className="sq" aria-hidden="true" />{phaseLabel[ph]}</li>
-                    ))}
-                  </ul>
-                  <p className="outcome">{p.outcome}</p>
-                </article>
-              ))}
-              <div className="product product-end" aria-hidden="true">
-                <span className="big-n">{String(products.length).padStart(2, "0")}</span>
-                <p className="label">and counting</p>
-              </div>
-            </div>
-          </div>
-          )}
         </section>
 
         {/* 04 OPEN SOURCE: one card per package; the full story is on each package's page */}
@@ -316,7 +295,7 @@ export default function Home() {
           <div className="wrap">
             <p className="label">04 / Open source</p>
             <h2 id="oss-title" className="h2 ov-h2" data-reveal>{ossStory.title}</h2>
-            <p className="ov-lede" data-reveal>Both came out of building EasyFlow. Both are free under MIT.</p>
+            <p className="ov-lede" data-reveal>A whiteboard and a text editor. Both came out of building EasyFlow, and both are open source under MIT, so you can drop them into your own app.</p>
             <ul className="ov-pkgs">
               {libraries.map((l, i) => (
                 <li key={l.slug} className="ov-pkg" data-reveal data-delay={i * 0.08}>
@@ -332,32 +311,10 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 05 MOBILE APPS */}
-        <section id="apps" className="apps" aria-labelledby="apps-title">
-          <div className="wrap">
-            <p className="label">05 / Mobile apps</p>
-            <h2 id="apps-title" className="h2" data-reveal>Two of my own ideas, built and ready to launch.</h2>
-            <ul className="oss-grid">
-              {mobileApps.map((a, i) => (
-                <li key={a.slug} className="oss-card card" data-reveal data-delay={i * 0.08}>
-                  <div className="product-top">
-                    <span className="label c-signal">{a.platforms}</span>
-                    <span className="label">{a.stack.join(" · ")}</span>
-                  </div>
-                  <h3>{a.name}</h3>
-                  <p className="oss-tag">{a.idea}</p>
-                  <p className="product-sum">{a.summary}</p>
-                  <p className="label app-status"><span className="dot" aria-hidden="true" />{a.status}</p>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        {/* 06 EXPERIENCE */}
+        {/* 05 EXPERIENCE */}
         <section id="experience" className="experience" data-scene="4" aria-labelledby="exp-title">
           <div className="wrap">
-            <p className="label">06 / Experience</p>
+            <p className="label">05 / Experience</p>
             <h2 id="exp-title" className="h2" data-reveal>From intern to full-stack engineer in two years.</h2>
             <div className="timeline">
             <span className="timeline-line" aria-hidden="true"><span className="timeline-fill" /></span>
@@ -376,10 +333,10 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 07 WRITING */}
+        {/* 06 WRITING */}
         <section id="writing" className="writing" data-scene="5" aria-labelledby="writing-title">
           <div className="wrap">
-            <p className="label">07 / Writing</p>
+            <p className="label">06 / Writing</p>
             <h2 id="writing-title" className="h2" data-reveal>Notes on building for clients, shipping fast and working with AI.</h2>
             <ul className="posts">
               {writings.map((w) => (
@@ -406,10 +363,10 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 08 CONTACT + ANSWERS */}
+        {/* 07 CONTACT + ANSWERS */}
         <section id="contact" className="contact" data-scene="6" aria-labelledby="contact-title">
           <div className="wrap">
-            <p className="label">08 / Contact</p>
+            <p className="label">07 / Contact</p>
             <h2 id="contact-title" className="cta-big">Let’s build<br />your v1.</h2>
             <p className="contact-lede">{isPlaceholder(person.availability) ? "Tell me what you need. I’ll tell you honestly what it takes." : person.availability}</p>
             <div className="contact-actions">

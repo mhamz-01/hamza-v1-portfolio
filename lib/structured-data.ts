@@ -3,7 +3,6 @@ import {
   person,
   products,
   libraries,
-  mobileApps,
   experience,
   certifications,
   faqs,
@@ -16,6 +15,10 @@ import {
 const clean = <T,>(arr: (T | false | null | undefined)[]) => arr.filter(Boolean) as T[];
 
 export const personId = `${SITE_URL}/#person`;
+
+/** People who led or shared a product, as schema.org contributors. */
+const contributors = (p: (typeof products)[number]) =>
+  p.credits?.length ? { contributor: p.credits.map((c) => ({ "@type": "Person", name: c.name, description: `${c.role}. ${c.note}` })) } : {};
 
 export function personNode() {
   const sameAs = clean<string>([
@@ -124,6 +127,7 @@ export function homeGraph() {
           creator: { "@id": personId },
           ...(p.url ? { url: p.url } : {}),
           keywords: p.stack.filter((s) => !isPlaceholder(s)).join(", "),
+          ...contributors(p),
         },
       })),
     });
@@ -145,24 +149,6 @@ export function homeGraph() {
           programmingLanguage: l.stack.filter((x) => !isPlaceholder(x)).join(", "),
           ...(isPlaceholder(l.repoUrl) ? {} : { codeRepository: l.repoUrl }),
           ...(isPlaceholder(l.npmUrl) ? {} : { url: l.npmUrl }),
-        },
-      })),
-    });
-  }
-  const realApps = mobileApps.filter((a) => !isPlaceholder(a.name));
-  if (realApps.length) {
-    graph.push({
-      "@type": "ItemList",
-      "@id": `${SITE_URL}/#mobile-apps`,
-      name: `Mobile apps by ${person.name}`,
-      itemListElement: realApps.map((a, i) => ({
-        "@type": "ListItem",
-        position: i + 1,
-        item: {
-          "@type": "MobileApplication",
-          name: a.name,
-          description: `${a.idea} ${a.summary}`,
-          creator: { "@id": personId },
         },
       })),
     });
@@ -193,14 +179,15 @@ export function projectGraph(slug: string) {
   const l = libraries.find((x) => x.slug === slug);
   const item = p
     ? {
-        "@type": "WebApplication",
+        "@type": p.featured?.device === "phone" ? "MobileApplication" : "WebApplication",
         name: p.name,
         description: `${p.problem} ${p.summary}`,
-        applicationCategory: "BusinessApplication",
-        operatingSystem: "Web",
+        applicationCategory: p.featured?.device === "phone" ? "LifestyleApplication" : "BusinessApplication",
+        operatingSystem: p.featured?.device === "phone" ? "iOS, Android" : "Web",
         ...(p.url ? { url: p.url } : {}),
         creator: { "@id": personId },
         keywords: p.stack.join(", "),
+        ...contributors(p),
       }
     : {
         "@type": "SoftwareSourceCode",

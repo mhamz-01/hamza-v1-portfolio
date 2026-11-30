@@ -6,7 +6,6 @@ import {
   products,
   libraries,
   projectPages,
-  mobileApps,
   experience,
   certifications,
   writings,
@@ -86,19 +85,13 @@ export function llmsFullTxt() {
   if (realProducts.length) {
     out.push("");
     out.push("## Products");
-    realProducts.forEach((p) => out.push(`- ${p.name}${p.url ? ` (${p.url})` : ""}: ${p.problem.replace(/\.?$/, ".")} ${p.summary}${real(p.outcome) ? ` Outcome: ${p.outcome}.` : ""} Stack: ${p.stack.filter(real).join(", ")}`));
+    realProducts.forEach((p) => out.push(`- ${p.name}${p.url ? ` (${p.url})` : ""}: ${p.problem.replace(/\.?$/, ".")} ${p.summary}${real(p.outcome) ? ` Outcome: ${p.outcome}.` : ""} Stack: ${p.stack.filter(real).join(", ")}.${p.credits?.length ? ` ${p.credits.map((x) => `${x.role}: ${x.name}.`).join(" ")}` : ""}`));
   }
   const realLibs = libraries.filter((l) => real(l.name));
   if (realLibs.length) {
     out.push("");
     out.push("## Open source (npm)");
     realLibs.forEach((l) => out.push(`- ${l.name}: ${l.tagline} ${l.description}${real(l.npmUrl) ? ` ${l.npmUrl}` : ""}`));
-  }
-  const realApps = mobileApps.filter((a) => real(a.name));
-  if (realApps.length) {
-    out.push("");
-    out.push("## Mobile apps");
-    realApps.forEach((a) => out.push(`- ${a.name}: ${a.idea} ${a.summary}`));
   }
   out.push("");
   out.push("## Quick answers");

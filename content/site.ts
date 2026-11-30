@@ -83,6 +83,12 @@ export type Product = {
   outcome: string;
   url?: string;
   year?: string;
+  /** Shown instead of "Visit site" when there is no public link, e.g. "Private app". */
+  linkNote?: string;
+  /** What kind of project it was, e.g. "Final year project". */
+  kind?: string;
+  /** People who led or shared the work. Shown on the case study and in structured data. */
+  credits?: { name: string; role: string; note: string }[];
   /** Featured products get a full case study (screens, approach, architecture) above the track. */
   featured?: {
     tagline: string;
@@ -96,6 +102,14 @@ export type Product = {
     note?: string; // a link back to something else on the page
     /** Shown instead of the first screenshot on the home page: the whole system, layer on layer (back to front). */
     system?: { label: string; host: string; src: string; alt: string }[];
+    /** The app screen shown in the laptop mockup on the home page. */
+    cover?: { src: string; alt: string };
+    /** What the laptop opens on before the app screen: logo, tagline and a glimpse of the design. */
+    intro?: { src: string; alt: string };
+    /** Colour token for the glow under the home-page laptop (a CSS var name, e.g. "build"). */
+    accent?: "signal" | "discover" | "design" | "build";
+    /** Which device frames the home-page mockup. Defaults to a laptop. */
+    device?: "laptop" | "phone";
   };
 };
 
@@ -103,35 +117,59 @@ export const products: Product[] = [
   {
     slug: "easyflow",
     name: "EasyFlow",
-    problem: "Project management in fewer clicks, with less clutter.",
+    problem: "Tasks, docs, whiteboards and chat for a small team, in one app instead of four.",
     summary:
-      "A project management workspace for startups and agencies: projects, tasks, docs, whiteboards and files in one place, with a UI clean enough that a new team member needs almost no training.",
-    stack: ["Next.js", "Node.js", "Express", "Supabase"],
+      "An all-in-one workspace for small teams: tasks, documents, whiteboards and team chat share one login, one permission system and one activity feed, organised as workspaces and projects.",
+    stack: ["Next.js", "React", "TypeScript", "Express", "PostgreSQL (Supabase)", "Clerk", "Cloudflare R2", "Vercel"],
     phases: ["discover", "design", "build", "ship"],
     users: "Live · free to use",
     outcome: "[Outcome with a number, e.g. teams onboarded or time to first task]", // TODO
     url: "https://easyflow.space",
+    kind: "Final year project",
+    credits: [
+      { name: "Muhammad Afaq Ali", role: "Project lead", note: "EasyFlow was planned, designed and delivered under his lead." },
+    ],
     featured: {
-      tagline: "Project management in fewer clicks, with less clutter.",
-      audience: "Startups and agencies that want to put their whole team on one platform without a week of training.",
-      pain: "Most project tools can do everything, but every action is buried under menus, and teams need training before they can use them. Small teams give up and drift back to chat and spreadsheets.",
+      tagline: "One workspace for every project, doc and idea.",
+      audience: "Small teams that would rather not learn, sync and pay for four separate tools.",
+      pain: "A small team usually pieces its work together from four products: one for tasks, one for docs, one for whiteboards, one for chat. Each adds a login, a billing seat and a permission model to keep in sync, and nothing knows that a task, a doc and a conversation belong to the same piece of work. The tools that do cover everything bury it under tabs and buttons.",
       approach: [
-        { k: "Fewer clicks", v: "Every common action is one or two clicks from where you already are. Create a task, a doc or a board straight from the project." },
-        { k: "Less clutter", v: "Only what the team needs on screen. No settings maze, no feature walls." },
-        { k: "Self-explanatory", v: "A new teammate can join a workspace and find their work with minimal training." },
-        { k: "One workspace", v: "Projects, tasks, docs, whiteboards, sticky notes and files in one place, so nobody switches tools to get work done." },
+        { k: "One app, one data model", v: "Tasks, docs, whiteboards and chat share one login, one permission system and one activity feed." },
+        { k: "Chat that knows your work", v: "Share a task, doc or whiteboard into a conversation as a live card with an inline preview, not a dead link." },
+        { k: "Access in layers", v: "Workspace roles, then public or private projects, then edit, view or no access on a single doc or whiteboard. Usually an enterprise-tier feature." },
+        { k: "Nobody’s history disappears", v: "Remove someone from a private project and their tasks, docs and messages stay, badged “no longer in this project”." },
+        { k: "A simple UI", v: "Three work areas (tasks, docs, whiteboards) with chat close at hand. Nothing else to learn." },
       ],
-      features: ["Projects & tasks", "Real-time docs", "Whiteboards", "Sticky notes", "File storage", "Team workspaces & roles", "Recent activity", "Team chat"],
+      features: [
+        "Workspaces with email invites & roles",
+        "Public & private projects",
+        "Table & kanban task views",
+        "Rich-text docs",
+        "Whiteboards",
+        "Channels & sub-channels",
+        "Live notifications",
+        "Sticky notes & recent activity",
+        "Email OTP, Google & GitHub sign-in",
+      ],
       architecture: [
-        { layer: "Frontend", tech: "Next.js", role: "The workspace UI" },
-        { layer: "Backend", tech: "Node.js + Express", role: "API and business logic" },
-        { layer: "Data", tech: "Supabase", role: "Postgres database" },
+        { layer: "Frontend", tech: "Next.js 16 + TanStack Query", role: "Tasks, docs, whiteboards and chat; Zustand for client state" },
+        { layer: "Backend", tech: "Express 5 on Vercel", role: "Serverless REST API; Clerk auth and permission middleware on every route" },
+        { layer: "Data", tech: "Supabase Postgres", role: "Sequelize migrations; files in Cloudflare R2; email through Brevo" },
       ],
-      realtime: "Supabase Realtime powers team chat",
+      realtime: "Postgres triggers → Supabase Realtime → the browser, with no socket server",
+      cover: { src: "/work/easyflow-app/project.webp", alt: "EasyFlow project overview for the Mobile App Launch demo project: task health, the latest tasks, docs and whiteboards, and recent chat updates" },
+      intro: { src: "/work/covers/easyflow.webp", alt: "EasyFlow logo and tagline, One workspace for every project, doc and idea, above Tasks, Docs, Whiteboards and Chat, with the project overview rising from below" },
+      accent: "build",
+      system: [
+        { label: "Tasks", host: "easyflow.space · tasks", src: "/work/easyflow-app/tasks.webp", alt: "EasyFlow kanban board for the Mobile App Launch demo project: Todo, In Progress and Done columns with priorities, due dates and assignees" },
+        { label: "Docs", host: "easyflow.space · docs", src: "/work/easyflow-app/doc.webp", alt: "EasyFlow document editor with a product requirements doc: problem, goals, a v1.0 scope checklist and success metrics" },
+        { label: "Chat", host: "easyflow.space · chat", src: "/work/easyflow-app/chat.webp", alt: "EasyFlow project chat where a task and a document are shared as live cards inside the conversation" },
+      ],
       images: [
-        { label: "Home", src: "/work/easyflow-app/home.webp", w: 1728, h: 1205, alt: "EasyFlow home: workspace sidebar with projects, quick-create cards for whiteboard, document, tasks and Brain, a recent items list and sticky notes" },
-        { label: "Task", src: "/work/easyflow-app/task.webp", w: 1435, h: 1205, alt: "EasyFlow task detail: description, linked documents, attachments and links, with state, assignees, priority and dates in one panel" },
-        { label: "Whiteboard", src: "/work/easyflow-app/whiteboard.webp", w: 1435, h: 871, alt: "EasyFlow whiteboard: an infinite dotted canvas inside a project with the drawing toolbar" },
+        { label: "Home", src: "/work/easyflow-app/home.webp", w: 1728, h: 1080, alt: "EasyFlow home for the Nimbus Labs demo workspace: quick-create cards for whiteboard, document, tasks and Brain, recent items, and the notifications panel open with task updates" },
+        { label: "Project", src: "/work/easyflow-app/project.webp", w: 1728, h: 1080, alt: "EasyFlow project overview for Mobile App Launch: task health (8 tasks, 38% done, none overdue), the latest tasks, docs and whiteboards, and recent chat updates" },
+        { label: "Tasks", src: "/work/easyflow-app/tasks.webp", w: 1728, h: 1080, alt: "EasyFlow kanban board with Todo, In Progress and Done columns, each task showing priority, due date and assignees" },
+        { label: "Site", src: "/work/easyflow-app/landing.webp", w: 1728, h: 1080, alt: "EasyFlow landing page: One workspace for every project, doc, and idea, free to use, with a preview of the app" },
       ],
       note: "EasyFlow’s whiteboard is where my open-source easyflow-whiteboard package came from.",
     },
@@ -142,7 +180,7 @@ export const products: Product[] = [
     problem: "An online academy with no central system, and almost no budget for one.",
     summary:
       "A full-stack learning platform for Al-Mahdrah Islamic Academy: a public site that brings in students, a student portal for courses, attendance, weekly streaks and tasks, and an admin panel that runs the academy, all in one Next.js app. Missed a class? The recording is linked overnight and an email reminds the student to catch up. An AI pipeline turns uncaptioned YouTube lectures into reviewed study notes.",
-    stack: ["Next.js", "TypeScript", "Supabase", "Vercel Cron", "Resend", "Gemini + OpenAI"],
+    stack: ["Next.js", "TypeScript", "Supabase", "Vercel Cron", "Gemini + OpenAI", "Resend"],
     phases: ["discover", "design", "build", "ship"],
     users: "Live · 5–15 students every day",
     outcome: "Forms, chat threads and spreadsheets replaced by one system that 5–15 students open every day to watch lectures and mark attendance.",
@@ -165,6 +203,9 @@ export const products: Product[] = [
         { layer: "Data", tech: "Supabase Postgres", role: "RLS on with no public policies; service-role access only; 32 versioned migrations" },
       ],
       realtime: "Gemini + OpenAI for notes · Resend for email · YouTube RSS for lessons · Storage for uploads",
+      cover: { src: "/work/almahdrah/s-home-dark.webp", alt: "Al-Mahdrah student portal in dark mode: a 12-week streak, this week's classes as a row of stops, and the lesson to continue" },
+      intro: { src: "/work/covers/almahdrah.webp", alt: "Al-Mahdrah Islamic Academy: the gold calligraphy logo and the line Sacred sciences and the Arabic language, learned with clarity and adab, over a glimpse of the student portal" },
+      accent: "design",
       system: [
         { label: "Public site", host: "almahdrah.com/courses", src: "/work/almahdrah/site-course.webp", alt: "Al-Mahdrah public site: the Tafsir of the Qur'an course page with a Book a free demo button" },
         { label: "Admin portal", host: "almahdrah.com/admin", src: "/work/almahdrah/a-students-light.webp", alt: "Al-Mahdrah admin portal: the students list with each student's weekly streak, catch-up progress and last missed class" },
@@ -187,6 +228,7 @@ export const products: Product[] = [
     stack: ["Next.js", "TypeScript", "Supabase", "Resend", "Vercel Cron"],
     phases: ["discover", "design", "build", "ship"],
     users: "In production · Aug 2026 – now",
+    linkNote: "Private app",
     outcome: "Roll calls, payment screenshots and a spreadsheet ledger replaced by one phone-first app with three portals and a daily reminder job.",
     year: "2026",
     featured: {
@@ -206,6 +248,9 @@ export const products: Product[] = [
         { layer: "Data", tech: "Supabase Postgres", role: "Repositories are the only layer that queries; receipts in Storage, 20 migrations" },
       ],
       realtime: "Vercel Cron, daily at 10 AM PKT · Resend for email · YouTube for lectures",
+      cover: { src: "/work/guidedpathway/s-home.webp", alt: "GuidedPathway student home: the next Tafsir class, a 5-week streak, lectures to continue and important updates" },
+      intro: { src: "/work/covers/guidedpathway.webp", alt: "GuidedPathway logo and tagline, Connecting people with Quran and Sunnah, beside the manager, student and volunteer apps on three phones" },
+      accent: "discover",
       system: [
         { label: "Manager", host: "guidedpathway · manager", src: "/work/guidedpathway/m-home.webp", alt: "GuidedPathway manager dashboard: volunteers, Rs. 9,000 collected, 3 payments to review and 4 classes held this month, with quick actions" },
         { label: "Volunteer", host: "guidedpathway · volunteer", src: "/work/guidedpathway/v-today.webp", alt: "GuidedPathway volunteer Today screen: marked present at the Seerah halaqah, a Tafsir class to catch up on and this month's contribution pending" },
@@ -217,14 +262,54 @@ export const products: Product[] = [
     },
   },
   {
-    slug: "product-3",
-    name: "[Product 3]",
-    problem: "[The problem it solves, in the client’s words]",
-    summary: "[What Hamza built and owned, in two sentences]",
-    stack: ["Next.js", "Python", "AWS"], // TODO confirm
-    phases: ["design", "build", "ship"],
-    users: "[N active users]",
-    outcome: "[Outcome with a number]",
+    slug: "forty",
+    name: "Forty",
+    problem: "Vision boards inspire but never say what to do this morning; to-do apps keep you busy but never show where it leads.",
+    summary:
+      "A mobile app that links a person’s purpose and 10-year vision to one to three concrete steps a day, and shows progress as a landscape instead of a list. Private by default: everything is encrypted on the phone, and the optional backup is end-to-end encrypted.",
+    stack: ["React Native", "Expo", "TypeScript", "Reanimated", "Supabase", "Express"],
+    phases: ["discover", "design", "build"],
+    users: "Built · not launched yet",
+    outcome: "[Outcome with a number, once it launches]", // TODO after launch
+    year: "2026",
+    kind: "My own product · mobile app",
+    linkNote: "Launching soon",
+    featured: {
+      tagline: "Ten years, forty quarters, one step today.",
+      audience: "People with a long-term goal who keep losing it in the day-to-day, and give up after one missed day.",
+      pain: "Vision boards inspire you but never say what to do this morning. To-do apps keep you busy but never show whether the busyness leads anywhere. And streak counters turn a single missed day into a visible failure, so people quit.",
+      approach: [
+        { k: "Every step names its layer", v: "Purpose → 10-year vision → this year → this quarter → today. A step always says which of them it moves." },
+        { k: "Progress you can see", v: "Finish a step and a stone drops onto the path, the figure walks forward and a window in the 2035 building lights up." },
+        { k: "Three steps, no more", v: "A hard cap of three a day. When today is full, a new step goes to tomorrow, so plans stay realistic." },
+        { k: "Gentle by design", v: "No streaks and no red failure states. A missed day is a dashed gap, and the rule is “never miss twice”." },
+        { k: "Private by default", v: "Everything is encrypted on the phone. The optional cloud backup is end-to-end encrypted, so the server can’t read it." },
+      ],
+      features: [
+        "Purpose-to-step hierarchy",
+        "Animated landscape",
+        "3 steps a day, by design",
+        "Comeback after a miss",
+        "Weekly & quarterly reviews",
+        "A day in 2035",
+        "Permanent trail, CSV export",
+        "Morning & evening reminders",
+        "Reduce motion & Calm mode",
+      ],
+      architecture: [
+        { layer: "Mobile app", tech: "Expo + React Native", role: "15 screens; Zustand store; pure TypeScript domain rules" },
+        { layer: "On the phone", tech: "ChaCha20-Poly1305", role: "State encrypted at rest; 256-bit key in the Keychain / Keystore" },
+        { layer: "Backend", tech: "Express + Supabase", role: "Stores one opaque encrypted blob per account, behind row-level security" },
+      ],
+      realtime: "Offline-first · optional end-to-end encrypted sync with a conflict-free merge",
+      cover: { src: "/work/forty/main.webp", alt: "Forty Today screen: the landscape with the purpose star, the 2035 building, the year pass and the quarter hill, and today's stones below" },
+      intro: { src: "/work/covers/forty.webp", alt: "Forty: the ring logo and the line Ten years, forty quarters, one step today, with Purpose first, 3 steps a day and No streaks, over a glimpse of the landscape" },
+      accent: "discover",
+      device: "phone",
+      images: [
+        { label: "Today", src: "/work/forty/main.webp", w: 780, h: 1688, alt: "Forty Today screen" },
+      ],
+    },
   },
 ];
 
@@ -233,7 +318,7 @@ export const products: Product[] = [
  * Each step picks up a phase colour (discover → design → build → ship).
  */
 export const ossStory = {
-  title: "Two free React packages I built and published on npm: a whiteboard and a text editor.",
+  title: "Two React packages I built and published on npm, free for anyone to use.",
   lede: "Both are open source under MIT. Here is why I made them, then what each one does.",
   steps: [
     { k: "The need", phase: "discover" as Phase, text: "While building EasyFlow, I needed a whiteboard with the board already done, where all I had to do was add my own nodes." },
@@ -341,36 +426,6 @@ export const libraries: {
   },
 ];
 
-/** Two mobile apps that are Hamza's own ideas, built and ready to launch. */
-export const mobileApps: {
-  slug: string;
-  name: string;
-  idea: string;
-  summary: string;
-  stack: string[];
-  status: string;
-  platforms: string;
-}[] = [
-  {
-    slug: "app-1",
-    name: "[App 1]",
-    idea: "[The idea in one line: who it is for and what it fixes]",
-    summary: "[What it does and what makes it different, in two sentences]",
-    stack: ["React Native", "Supabase"], // TODO confirm
-    status: "[Ready to launch / Launching Month Year]",
-    platforms: "[iOS + Android]",
-  },
-  {
-    slug: "app-2",
-    name: "[App 2]",
-    idea: "[The idea in one line: who it is for and what it fixes]",
-    summary: "[What it does and what makes it different, in two sentences]",
-    stack: ["React Native", "Supabase"], // TODO confirm
-    status: "[Ready to launch / Launching Month Year]",
-    platforms: "[iOS + Android]",
-  },
-];
-
 /** Experience. Years for 2025–2026 inferred from order: confirm. */
 export const experience = [
   { start: "2026-06", end: "", when: "Jun 2026 – now", role: "Full-Stack Engineer", org: "DevBlock Studio", note: "Owns products from the first client call to production." },
@@ -455,10 +510,9 @@ export const sections = [
   { id: "stack", n: "02", label: "Stack" },
   { id: "work", n: "03", label: "Products" },
   { id: "oss", n: "04", label: "Open source" },
-  { id: "apps", n: "05", label: "Mobile apps" },
-  { id: "experience", n: "06", label: "Experience" },
-  { id: "writing", n: "07", label: "Writing" },
-  { id: "contact", n: "08", label: "Contact" },
+  { id: "experience", n: "05", label: "Experience" },
+  { id: "writing", n: "06", label: "Writing" },
+  { id: "contact", n: "07", label: "Contact" },
 ];
 
 /**
@@ -469,6 +523,7 @@ export const projectPages = [
   { slug: "easyflow", name: "EasyFlow", kind: "Product", line: "Project management in fewer clicks, with less clutter." },
   { slug: "almahdrah", name: "Al-Mahdrah", kind: "Product", line: "A whole academy, run from one place, on almost no budget." },
   { slug: "guidedpathway", name: "GuidedPathway", kind: "Product", line: "A study circle, run from one phone-first app." },
+  { slug: "forty", name: "Forty", kind: "Mobile app", line: "Ten years, forty quarters, one step today." },
   { slug: "easyflow-whiteboard", name: "EasyFlow Whiteboard", kind: "npm package", line: libraries[0].tagline },
   { slug: "easyflow-texteditor", name: "EasyFlow Editor", kind: "npm package", line: libraries[1].tagline },
 ].map((p) => ({ ...p, href: `/work/${p.slug}/` }));
