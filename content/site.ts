@@ -15,11 +15,16 @@ export const person = {
   jobTitle: "Full-Stack Software Engineer",
   employer: { name: "DevBlock Studio", url: "" }, // TODO: add DevBlock Studio's URL
   location: "[City, Country]", // TODO
-  email: "[email@domain.com]", // TODO
+  email: "hamza226188@gmail.com",
+  /** Calendly event for the 30-minute intro call (embedded inline in the contact section). */
+  calendly: "https://calendly.com/hamza226188/30min",
   degree: "BS Software Engineering",
-  tagline: "I build what clients actually need, ship it fast, then ship the better v2.",
+  tagline: "From requirement to production. Tailored. Cost-efficient. Built not to break.",
+  /** Hero: a short, heavy lead, then the goals swap in one at a time. */
+  taglineLead: "From requirement to production.",
+  taglineRotate: ["Tailored to your needs.", "Cost-efficient.", "Built not to break."],
   summary:
-    "Muhammad Hamza is a full-stack software engineer at DevBlock Studio with a degree in software engineering. He has worked on real client projects since the first year of his bachelor’s, and is known for understanding what a client actually needs, shipping a working version fast, and following up with a v2 shaped by feedback. He works AI-first and knows when to rely on AI and when not to.",
+    "Muhammad Hamza is a full-stack software engineer at DevBlock Studio with a degree in software engineering. He takes products end to end: understanding the client’s requirement, designing the system, implementing, testing and deploying it, with the goal of systems that are tailored to the need, cost-efficient and don’t break. He works with modern tools and AI agents to ship faster, and keeps reading concepts so he can judge what they build and the trade-offs behind it.",
   availability: "[Open to new projects from Month Year]", // TODO
   links: {
     linkedin: "[https://www.linkedin.com/in/...]", // TODO
@@ -28,33 +33,117 @@ export const person = {
   },
 };
 
-/** The pinned scroll story. Each sentence lights up word by word. */
-export const manifesto = [
-  "I didn’t wait until I was ready.",
-  "From day one, I took on real client projects and learned by shipping.",
-  "I sit in the client’s chair first, ship what they need fast, then ship the better v2.",
+/**
+ * The focused statement at the top of Why hire. Words light up as you scroll;
+ * the phrases in `highlights` pick up a phase colour.
+ */
+export const whyIntro = {
+  lines: [
+    "As a full-stack engineer, I take a product from the client’s first words to production.",
+    "Understand the requirement. Design the system. Write the code. Test it. Deploy it.",
+    "The goal: built for your needs, cost-efficient, and it doesn’t break.",
+  ],
+  highlights: [
+    ["Understand the requirement.", "c-discover"],
+    ["Design the system.", "c-design"],
+    ["Write the code.", "c-build"],
+    ["Test it.", "c-build"],
+    ["Deploy it.", "c-ship"],
+  ] as [string, string][],
+};
+
+/** The full-stack process, step by step (llms-full.txt and anywhere a list is needed). */
+export const workflow = [
+  "Understand the client’s requirement: the real need behind the brief.",
+  "Design the system: the architecture, data and services that fit it.",
+  "Implement the code.",
+  "Test it, so it holds up once real users arrive.",
+  "Deploy it to production.",
 ];
 
 export const whyHire = [
   {
     k: "01",
-    title: "He builds what you need, not just what’s written",
-    body: "He reads the non-technical context and asks: if I were the client handing over these requirements, what would I actually need?",
+    title: "Tailored to solve your business problem",
+    body: "He starts from the problem your business needs solved, then shapes the system around how you actually work.",
   },
   {
     k: "02",
-    title: "In production from week 1, then better every loop",
-    body: "The needs ship first, in the shortest loop, so you're live in production from week 1. Feedback comes in, and every version after that adds the wants and improves what's there.",
+    title: "Cost-efficient by design",
+    body: "The right architecture and services for where you are now, so you don’t pay for scale you don’t have yet.",
   },
   {
     k: "03",
-    title: "AI-first, with judgment",
-    body: "He uses AI tools to raise his output and knows when not to rely on them.",
+    title: "Systems that don’t break",
+    body: "Designed, tested and deployed to keep running once real users arrive, with problems caught before they reach them.",
   },
   {
     k: "04",
-    title: "Takes criticism, keeps learning",
-    body: "Not the master: the one who accepts criticism, unlearns old concepts and learns new ones.",
+    title: "A lifelong learner, and the product gains from it",
+    body: "He keeps learning, from the fundamentals to the newest tools. What he learns ends up in what he builds for you.",
+  },
+];
+
+/**
+ * About Hamza: his story, told in chapters (the /about/ page, plus a short teaser on home).
+ * Only what Hamza has said about himself: don't add claims here without him.
+ */
+export const aboutTeaser = {
+  title: "A curious student who kept his judgment when AI arrived.",
+  body: "He started with the basics, delivered a final-year project for his seniors in his second semester, and kept reading concepts as AI took over manual coding, so he can judge what agents build.",
+};
+
+export const story = [
+  {
+    k: "01",
+    tag: "Curious",
+    title: "It started with a question.",
+    body: [
+      "Hamza is a software engineering student who was always curious about how things work in the bigger picture.",
+      "So he started where everyone starts: the basics of programming.",
+    ],
+  },
+  {
+    k: "02",
+    tag: "Second semester",
+    title: "A final-year project, in his second semester.",
+    body: [
+      "While still in his second semester, he delivered a final-year project for his seniors.",
+    ],
+  },
+  {
+    k: "03",
+    tag: "Moving forward",
+    title: "From the basics to an internship.",
+    body: [
+      "He kept moving forward, from the basics of programming to landing an internship.",
+    ],
+  },
+  {
+    k: "04",
+    tag: "The shift",
+    title: "Then the way code gets written changed.",
+    body: [
+      "He saw manual coding being replaced by AI.",
+      "He didn’t want to lose his analytical skill along with it.",
+    ],
+  },
+  {
+    k: "05",
+    tag: "Reading",
+    title: "So he read more. And more.",
+    body: [
+      "He started reading concepts more and more, so that when he asks agents to do the work, he can judge what they implemented and the trade-offs behind it.",
+    ],
+  },
+  {
+    k: "06",
+    tag: "Now",
+    title: "Faster, and still the one who judges.",
+    body: [
+      "Today he works with modern tools and agents to pick up the pace of shipping.",
+      "And he’s still learning. What he learns goes back into the product.",
+    ],
   },
 ];
 
@@ -484,11 +573,15 @@ export const faqs = [
   },
   {
     q: "Why hire Muhammad Hamza?",
-    a: "He builds what the client actually needs, not only what is written in the brief. He ships a working version fast, takes feedback, and delivers a v2 that adds the client’s wants.",
+    a: "He builds systems tailored to what the client actually needs, keeps them cost-efficient, and builds them not to break. He keeps learning, and that learning goes back into the product.",
   },
   {
     q: "How does he work with clients?",
-    a: "He sits with the client to understand the problem in their words, separates needs from wants, ships the needs in the shortest loop, gathers feedback, then ships v2.",
+    a: "As a full-stack engineer he takes a product end to end: understanding the client’s requirement, designing the system, implementing the code, testing it and deploying it.",
+  },
+  {
+    q: "How does he use AI?",
+    a: "He uses modern tools and agents to ship faster, and keeps studying the underlying concepts so he can judge what agents implement and the trade-offs behind it.",
   },
   {
     q: "What does he work with?",

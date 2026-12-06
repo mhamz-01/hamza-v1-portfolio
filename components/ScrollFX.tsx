@@ -55,19 +55,21 @@ export default function ScrollFX() {
         playClassic();
       }
 
-      // 01 Manifesto: pinned, words light up as you scroll
-      const story = document.querySelector<HTMLElement>(".story-pin");
-      if (story) {
-        const words = story.querySelectorAll(".w");
-        const tl = gsap.timeline({
-          scrollTrigger: { trigger: story, start: "top top", end: () => `+=${window.innerHeight * 2.2}`, pin: true, scrub: 0.6, anticipatePin: 1 },
+      // 01 Why hire: the focused statement lights up word by word as it scrolls through (no pin)
+      const focus = document.querySelector<HTMLElement>(".focus-text");
+      if (focus) {
+        gsap.to(focus.querySelectorAll(".w"), {
+          opacity: 1, stagger: 0.1, ease: "none",
+          scrollTrigger: { trigger: focus, start: "top 78%", end: "bottom 42%", scrub: 0.5 },
         });
-        tl.to(words, { opacity: 1, stagger: 0.12, ease: "none", duration: 0.4 });
-        tl.to(".story-progress span", { scaleX: 1, ease: "none", duration: words.length * 0.12 }, 0);
       }
 
-      // 01b Reasons: one card per screen. Scroll brings the next; after the last, the page moves on.
-      setupReasons();
+      // 01 Why hire: each card's diagram plays as the card scrolls in
+      // (cards render finished for no-JS / reduced motion, so hold them until seen)
+      gsap.utils.toArray<HTMLElement>("[data-play]").forEach((el) => {
+        el.classList.remove("is-active");
+        ScrollTrigger.create({ trigger: el, start: "top 80%", once: true, onEnter: () => window.setTimeout(() => el.classList.add("is-active"), 300) });
+      });
 
       // Generic reveals
       gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
@@ -116,61 +118,6 @@ export default function ScrollFX() {
   }, []);
 
   return null;
-}
-
-function setupReasons() {
-  const stage = document.querySelector<HTMLElement>(".reasons-pin");
-  const cards = gsap.utils.toArray<HTMLElement>(".reasons .reason");
-  const n = cards.length;
-  if (!stage || n < 2) return;
-
-  const now = stage.querySelector<HTMLElement>(".rc-now");
-  const segs = Array.from(stage.querySelectorAll<HTMLElement>(".rc-bar span"));
-  const D = n - 1 + 0.6; // timeline length: one unit per hand-off plus a short hold on the last card
-  const inner = (c: HTMLElement) => c.querySelectorAll("[data-r]");
-
-  // scroll progress at which each card is fully shown (first at the start, last at the end)
-  const snapPoints = cards.map((_, i) => (i === 0 ? 0 : i === n - 1 ? 1 : (i + 0.3) / D));
-
-  let active = -1;
-  const setActive = (a: number) => {
-    if (a === active) return;
-    active = a;
-    cards.forEach((c, i) => c.classList.toggle("is-active", i === a));
-    segs.forEach((s, i) => s.classList.toggle("on", i <= a));
-    if (now) now.textContent = String(a + 1).padStart(2, "0");
-  };
-  setActive(0);
-
-  const tl = gsap.timeline({
-    scrollTrigger: {
-      trigger: stage,
-      start: "top top",
-      end: () => `+=${window.innerHeight * D}`,
-      pin: true,
-      scrub: 0.5,
-      anticipatePin: 1,
-      invalidateOnRefresh: true,
-      // settle on the nearest card (no velocity carry-over, so a hard flick can't skip cards)
-      snap: { snapTo: snapPoints, inertia: false, duration: { min: 0.25, max: 0.7 }, delay: 0.12, ease: "power1.inOut" },
-      onUpdate: (self) => {
-        const t = self.progress * D;
-        let a = 0;
-        for (let i = 1; i < n; i++) if (t >= i + 0.1) a = i;
-        setActive(a);
-      },
-    },
-  });
-
-  tl.addLabel("r0", 0);
-  for (let i = 1; i < n; i++) {
-    // previous card lifts away, the next one rises in and its parts stagger on
-    tl.to(cards[i - 1], { opacity: 0, y: -60, scale: 1.03, duration: 0.3, ease: "power2.in" }, i - 0.25);
-    tl.fromTo(cards[i], { opacity: 0, y: 80, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: "power2.out" }, i - 0.05);
-    tl.fromTo(inner(cards[i]), { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, stagger: 0.05, ease: "power2.out" }, i);
-    tl.addLabel(`r${i}`, i === n - 1 ? D : i + 0.3);
-  }
-  tl.set({}, {}, D); // pad to full length so the last card holds briefly before the pin releases
 }
 
 function setupRail() {

@@ -2,14 +2,19 @@ import Link from "next/link";
 import DotField from "@/components/DotField";
 import ScrollFX from "@/components/ScrollFX";
 import StreamLine from "@/components/StreamLine";
+import RotatingWords from "@/components/RotatingWords";
+import ReasonVisual from "@/components/ReasonVisual";
+import ContactCTA from "@/components/ContactCTA";
+import SystemBuild from "@/components/SystemBuild";
 import LaptopMockup from "@/components/LaptopMockup";
 import PhoneMockup from "@/components/PhoneMockup";
 import {
   ossStory,
   projectHref,
   person,
-  manifesto,
+  whyIntro,
   whyHire,
+  aboutTeaser,
   stack,
   products,
   libraries,
@@ -21,93 +26,21 @@ import {
   isPlaceholder,
 } from "@/content/site";
 import { homeGraph, toJsonLd } from "@/lib/structured-data";
+import { formatDate } from "@/lib/writing";
 
 
-// phrases in the manifesto that pick up a phase colour as they light up
-const highlights: [string, string][] = [
-  ["real client projects", "c-discover"],
-  ["client’s chair", "c-design"],
-  ["ship what they need fast,", "c-build"],
-  ["better v2.", "c-ship"],
-];
-
-function Words({ text }: { text: string }) {
-  const marks: string[] = new Array(text.split(" ").length).fill("");
+/** Splits a line into words (for the scroll light-up); phrases in `marks` get a colour class. */
+function Words({ text, marks }: { text: string; marks: [string, string][] }) {
   const words = text.split(" ");
-  highlights.forEach(([phrase, cls]) => {
+  const cls: string[] = new Array(words.length).fill("");
+  marks.forEach(([phrase, c]) => {
     const p = phrase.split(" ");
     for (let i = 0; i <= words.length - p.length; i++) {
-      if (p.every((w, j) => words[i + j] === w)) p.forEach((_, j) => (marks[i + j] = cls));
+      if (p.every((w, j) => words[i + j] === w)) p.forEach((_, j) => (cls[i + j] = c));
     }
   });
-  return (
-    <>
-      {words.map((w, i) => (
-        <span key={i} className={`w ${marks[i]}`}>
-          {w}{" "}
-        </span>
-      ))}
-    </>
-  );
+  return <>{words.map((w, i) => <span key={i} className={`w ${cls[i]}`}>{w}{" "}</span>)}</>;
 }
-
-/** A small animated diagram per reason (CSS-driven, plays when the card becomes active). */
-function ReasonVisual({ i }: { i: number }) {
-  const common = { className: `rv rv-${i}`, viewBox: "0 0 240 200", focusable: "false" as const };
-  if (i === 0) {
-    // what is written vs what is actually needed
-    return (
-      <svg {...common}>
-        <circle className="rv-needed" cx="120" cy="100" r="82" fill="none" stroke="var(--signal)" strokeWidth="2" strokeDasharray="3 7" strokeLinecap="round" />
-        <circle className="rv-needed-fill" cx="120" cy="100" r="82" fill="var(--signal)" fillOpacity="0.07" />
-        <circle className="rv-written" cx="120" cy="100" r="34" fill="var(--text)" fillOpacity="0.1" stroke="var(--text)" strokeWidth="2" />
-        <text className="rv-t" x="120" y="104" textAnchor="middle">WRITTEN</text>
-        <text className="rv-t rv-needed-label" x="120" y="9" textAnchor="middle" fill="var(--signal)">WHAT YOU NEED</text>
-      </svg>
-    );
-  }
-  if (i === 1) {
-    // v1 -> feedback -> v2, an orbit
-    return (
-      <svg {...common}>
-        <circle cx="120" cy="100" r="72" fill="none" stroke="var(--hair-2)" strokeWidth="2" />
-        <g className="rv-orbit"><circle cx="120" cy="28" r="9" fill="var(--signal)" /></g>
-        <text className="rv-t rv-big rv-v1" x="120" y="108" textAnchor="middle">v1</text>
-        <text className="rv-t rv-big rv-v2" x="120" y="108" textAnchor="middle" fill="var(--signal)">v2</text>
-        <text className="rv-t" x="120" y="192" textAnchor="middle">LIVE FROM WEEK 1. THEN BETTER.</text>
-      </svg>
-    );
-  }
-  if (i === 2) {
-    // AI, with a hand on the switch
-    return (
-      <svg {...common}>
-        <rect x="46" y="74" width="148" height="52" rx="26" fill="var(--surface-2)" stroke="var(--text-2)" strokeWidth="2" />
-        <circle className="rv-knob" cx="72" cy="100" r="19" fill="var(--build)" />
-        <text className="rv-t" x="72" y="156" textAnchor="middle">USE AI</text>
-        <text className="rv-t" x="168" y="156" textAnchor="middle">USE JUDGMENT</text>
-        <text className="rv-t" x="120" y="44" textAnchor="middle" fill="var(--text-3)">KNOWS WHEN</text>
-      </svg>
-    );
-  }
-  // criticism -> growth: steps
-  const bars = [
-    { x: 34, h: 36, c: "var(--discover)" },
-    { x: 80, h: 68, c: "var(--design)" },
-    { x: 126, h: 100, c: "var(--build)" },
-    { x: 172, h: 132, c: "var(--signal)" },
-  ];
-  return (
-    <svg {...common}>
-      {bars.map((b, k) => (
-        <rect key={k} className={`rv-bar b${k}`} x={b.x} y={170 - b.h} width="34" height={b.h} rx="3" fill={b.c} />
-      ))}
-      <line x1="20" y1="172" x2="220" y2="172" stroke="var(--hair-2)" strokeWidth="2" />
-      <text className="rv-t" x="120" y="192" textAnchor="middle">UNLEARN. LEARN. REPEAT.</text>
-    </svg>
-  );
-}
-
 /** A screenshot in a small browser frame, for the overview cards. */
 /** "Four", not "4", at the start of a heading. */
 const countWord = (n: number) => ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"][n] ?? String(n);
@@ -123,9 +56,9 @@ function MiniShot({ src, alt, w, h }: { src: string; alt: string; w: number; h: 
 }
 
 export default function Home() {
-  const published = writings.filter((w) => w.published);
   const featuredProducts = products.filter((p) => p.featured);
   const email = isPlaceholder(person.email) ? null : person.email;
+  const calendly = !isPlaceholder(person.calendly) && /^https:\/\/calendly\.com\//.test(person.calendly) ? person.calendly : null;
 
   return (
     <>
@@ -137,12 +70,14 @@ export default function Home() {
         <a href="#top" className="wordmark" aria-label={`${person.name}, home`}>HAMZA</a>
         <nav aria-label="Primary" className="topnav">
           <a href="#why">Why hire</a>
+          <Link href="/about/">About</Link>
           <a href="#work">Products</a>
           <a href="#oss">Open source</a>
           <a href="#experience">Experience</a>
           <Link href="/writing/">Writing</Link>
         </nav>
-        <a href="#contact" className="btn btn-signal">Start a project</a>
+        {/* data-book: glides to the booking calendar */}
+        <a href="#book" className="btn btn-signal" data-book>Book a call</a>
       </header>
 
       <nav className="rail" aria-label="Sections">
@@ -165,51 +100,59 @@ export default function Home() {
               <span className="line">Muhammad</span>
               <span className="line">Hamza</span>
             </h1>
-            <p className="hero-lede" data-hero-in>{person.tagline}</p>
+            <p className="hero-lede" data-hero-in>
+              <span className="hero-lede-lead">{person.taglineLead}</span>{" "}
+              <RotatingWords words={person.taglineRotate} colors={["c-discover", "c-design", "c-ship"]} />
+            </p>
             <div className="hero-meta" data-hero-in>
               <p className="pill"><span className="dot dot-live" aria-hidden="true" />{person.jobTitle} at {person.employer.name}</p>
-              <StreamLine lines={["sitting in the client’s chair", "separating needs from wants", "shipping v1", "pushing v2: needs + wants"]} />
+              <StreamLine lines={["understanding the requirement", "designing the system", "writing the code", "testing it", "deploying to production"]} />
             </div>
           </div>
           <a href="#why" className="scroll-cue" data-hero-in>Scroll</a>
         </section>
 
-        {/* 01 WHY HIRE */}
+        {/* 01 WHY HIRE: process, the four reasons, and a pointer to the story, in one section */}
         <section id="why" className="why" data-scene="1" aria-labelledby="why-title">
-          <div className="story-pin">
-            <div className="wrap story-inner">
-              <h2 id="why-title" className="label">01 / Why hire Hamza</h2>
-              <div className="story-text">
-                {manifesto.map((m, i) => (
-                  <p key={i}><Words text={m} /></p>
-                ))}
-              </div>
-              <div className="story-progress" aria-hidden="true"><span /></div>
+          {/* the focused statement: words light up as it scrolls through */}
+          <div className="wrap why-focus">
+            <h2 id="why-title" className="label">01 / Why hire Hamza</h2>
+            <div className="focus-text">
+              {whyIntro.lines.map((line, i) => (
+                <p key={i}><Words text={line} marks={whyIntro.highlights} /></p>
+              ))}
             </div>
           </div>
-          {/* one reason at a time: each card owns the screen, scroll brings the next */}
-          <div className="reasons-pin">
-            <div className="wrap reasons-inner">
-              <div className="reasons-top" aria-hidden="true">
-                <p className="label"><span className="rc-now">01</span> / {String(whyHire.length).padStart(2, "0")}</p>
-                <div className="rc-bar">{whyHire.map((r) => <span key={r.k} />)}</div>
-              </div>
-              <ul className="reasons">
+
+          <div className="wrap">
+            {/* one system, built while you scroll: tailored, cost-efficient, doesn't break, matures.
+                The cards are the server render and the reduced-motion version. */}
+            <SystemBuild reasons={whyHire}>
+              <ul className="rcards">
                 {whyHire.map((r, i) => (
-                  <li key={r.k} className={`reason card${i === 0 ? " is-active" : ""}`}>
-                    <div className="reason-text">
-                      <span className="reason-n label c-signal" data-r>{r.k}</span>
-                      <h3 data-r>{r.title}</h3>
-                      <p data-r>{r.body}</p>
-                    </div>
-                    <div className="reason-visual" aria-hidden="true"><ReasonVisual i={i} /></div>
+                  <li key={r.k} className="rcard is-active" data-reveal data-delay={(i % 2) * 0.08} data-play>
+                    <div className="rcard-visual" aria-hidden="true"><ReasonVisual i={i} /></div>
+                    <span className="label c-signal">{r.k}</span>
+                    <h3>{r.title}</h3>
+                    <p>{r.body}</p>
                   </li>
                 ))}
               </ul>
-            </div>
+            </SystemBuild>
+
+            {/* next: read about Hamza */}
+            <Link href="/about/" className="about-cta" data-reveal>
+              <span className="about-cta-text">
+                <span className="label c-signal">About Hamza · the short story</span>
+                <span className="about-cta-title">{aboutTeaser.title}</span>
+                <span className="about-cta-body">{aboutTeaser.body}</span>
+              </span>
+              <span className="about-cta-go">
+                Read his story <span className="cta-arrow" aria-hidden="true">→</span>
+              </span>
+            </Link>
           </div>
         </section>
-
         {/* 02 STACK */}
         <section id="stack" className="stack" data-scene="2" aria-labelledby="stack-title">
           <div className="wrap">
@@ -341,25 +284,18 @@ export default function Home() {
             <ul className="posts">
               {writings.map((w) => (
                 <li key={w.slug} data-reveal>
-                  {w.published ? (
-                    <Link href={`/writing/${w.slug}/`} className="post">
-                      <time className="label" dateTime={w.date}>{w.date}</time>
-                      <span className="post-title">{w.title}</span>
-                      <span className="post-sum">{w.summary}</span>
-                      <span className="arrow" aria-hidden="true">→</span>
-                    </Link>
-                  ) : (
-                    <div className="post is-draft">
-                      <span className="label">Draft</span>
-                      <span className="post-title">{w.title}</span>
-                      <span className="post-sum">{w.summary}</span>
-                      <span className="label">Soon</span>
-                    </div>
-                  )}
+                  <Link href={`/writing/${w.slug}/`} className={`post${w.published ? "" : " is-draft"}`}>
+                    {w.published
+                      ? <time className="label" dateTime={w.date}>{formatDate(w.date)}</time>
+                      : <span className="label">Draft</span>}
+                    <span className="post-title">{w.title}</span>
+                    <span className="post-sum">{w.summary}</span>
+                    <span className="arrow" aria-hidden="true">→</span>
+                  </Link>
                 </li>
               ))}
             </ul>
-            {published.length > 0 && <Link className="btn" href="/writing/">All writing</Link>}
+            <Link className="btn" href="/writing/">All writing</Link>
           </div>
         </section>
 
@@ -367,13 +303,17 @@ export default function Home() {
         <section id="contact" className="contact" data-scene="6" aria-labelledby="contact-title">
           <div className="wrap">
             <p className="label">07 / Contact</p>
-            <h2 id="contact-title" className="cta-big">Let’s build<br />your v1.</h2>
-            <p className="contact-lede">{isPlaceholder(person.availability) ? "Tell me what you need. I’ll tell you honestly what it takes." : person.availability}</p>
-            <div className="contact-actions">
-              <a className="btn btn-signal" href={email ? `mailto:${email}` : "#contact"}>{email ? "Email Hamza" : "[Add email]"}</a>
-              {!isPlaceholder(person.links.linkedin) && <a className="btn" href={person.links.linkedin} rel="me">LinkedIn</a>}
-              {!isPlaceholder(person.links.github) && <a className="btn" href={person.links.github} rel="me">GitHub</a>}
-            </div>
+            <h2 id="contact-title" className="cta-big">Let’s build<br />it.</h2>
+            <p className="contact-lede">{isPlaceholder(person.availability) ? "Book a 30-minute call, or email Hamza directly. Whichever is easier for you." : person.availability}</p>
+            <ContactCTA calendly={calendly} email={email} name={person.shortName} />
+            {(!isPlaceholder(person.links.linkedin) || !isPlaceholder(person.links.github)) && (
+              <p className="contact-elsewhere label">
+                Also on{" "}
+                {!isPlaceholder(person.links.linkedin) && <a href={person.links.linkedin} rel="me">LinkedIn</a>}
+                {!isPlaceholder(person.links.linkedin) && !isPlaceholder(person.links.github) && " · "}
+                {!isPlaceholder(person.links.github) && <a href={person.links.github} rel="me">GitHub</a>}
+              </p>
+            )}
 
             <div className="faq" aria-labelledby="faq-title">
               <h2 id="faq-title" className="label">Quick answers</h2>

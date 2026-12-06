@@ -2,6 +2,8 @@ import {
   SITE_URL,
   person,
   whyHire,
+  workflow,
+  story,
   stack,
   products,
   libraries,
@@ -27,9 +29,11 @@ export function llmsTxt() {
   if (real(person.location)) lines.push(`- Location: ${person.location}`);
   if (real(person.availability)) lines.push(`- Availability: ${person.availability}`);
   if (real(person.email)) lines.push(`- Contact: ${person.email}`);
+  if (real(person.calendly)) lines.push(`- Book a 30-minute call: ${person.calendly}`);
   lines.push("");
   lines.push("## Profile");
   lines.push(`- [Portfolio home](${SITE_URL}/): who Hamza is, why hire him, stack, products, experience`);
+  lines.push(`- [About Hamza](${SITE_URL}/about/): his story, from curious student to engineer who judges what AI agents build`);
   projectPages.forEach((p) => lines.push(`- [${p.name}](${SITE_URL}${p.href}): ${p.kind}. ${p.line}`));
   lines.push(`- [Full profile as plain text](${SITE_URL}/llms-full.txt): everything on the site in one file`);
   const live = writings.filter((w) => w.published);
@@ -64,11 +68,10 @@ export function llmsFullTxt() {
   whyHire.forEach((r) => out.push(`- ${r.title}: ${r.body}`));
   out.push("");
   out.push("## How he works");
-  out.push("1. Sits with the client to hear the problem in their words.");
-  out.push("2. Separates needs from wants.");
-  out.push("3. Ships the needs as v1 in the shortest loop.");
-  out.push("4. Takes feedback from real use.");
-  out.push("5. Ships v2 with needs plus wants, then repeats.");
+  workflow.forEach((s, i) => out.push(`${i + 1}. ${s}`));
+  out.push("");
+  out.push(`## About his journey (${SITE_URL}/about/)`);
+  story.forEach((c) => out.push(`- ${c.tag}: ${c.body.join(" ")}`));
   out.push("");
   out.push("## Stack");
   stack.forEach((g) => {

@@ -28,7 +28,7 @@ export function ProjectEnd({ slug }: { slug: string }) {
         <div className="pj-cta">
           <p>Need something like this built?</p>
           <div className="pj-cta-actions">
-            <Link className="btn btn-signal" href="/#contact">Start a project</Link>
+            <Link className="btn btn-signal" href="/#book">Book a call</Link>
             <Link className="btn" href="/#work">All work</Link>
           </div>
         </div>

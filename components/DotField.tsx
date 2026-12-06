@@ -9,6 +9,9 @@ import * as THREE from "three";
  * 1. INTRO (first ~5s on landing): the dots tell the process, centred on screen:
  *    idea -> discover -> design -> build -> ship. When the sphere forms it drifts
  *    into the hero lane and the hero content arrives from the centre.
+ *    (switched off for now in app/layout.tsx, INTRO_ENABLED)
+ * 1b. NAME: on load the dots quickly write the hero name over the real <h1> (which goes
+ *    transparent but stays in the HTML). Scrolling bursts the name apart into the field.
  * 2. SCROLL: each section (data-scene="0..6") has a formation in a lane BESIDE the text.
  */
 
@@ -115,6 +118,83 @@ function buildIntro(m: boolean, hero: Float32Array) {
   ];
 }
 
+/**
+ * Samples the hero <h1> (the name) into N points that sit exactly over the real text,
+ * in world units on the z=0 plane, as seen with the page scrolled to the top.
+ * Returns the positions plus a per-dot "write" delay (left to right, line by line).
+ */
+function buildName(h1: HTMLElement, camera: THREE.PerspectiveCamera) {
+  const lines = Array.from(h1.querySelectorAll<HTMLElement>(".line"));
+  if (!lines.length) return null;
+  const cs = getComputedStyle(h1);
+  const size = parseFloat(cs.fontSize);
+  const lh = parseFloat(cs.lineHeight) || size * 0.88;
+  const rect = h1.getBoundingClientRect();
+  const top = rect.top + window.scrollY;
+  const W = window.innerWidth;
+  const H = Math.ceil(top + lh * lines.length + size * 0.5);
+  if (W < 2 || H < 2) return null;
+
+  const cv = document.createElement("canvas");
+  cv.width = W;
+  cv.height = H;
+  const ctx = cv.getContext("2d", { willReadFrequently: true });
+  if (!ctx) return null;
+  ctx.font = `${cs.fontWeight} ${size}px ${cs.fontFamily}`;
+  const ls = parseFloat(cs.letterSpacing);
+  if ("letterSpacing" in ctx && !Number.isNaN(ls)) (ctx as unknown as { letterSpacing: string }).letterSpacing = `${ls}px`;
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "#fff";
+  lines.forEach((ln, i) => {
+    const text = (ln.textContent || "").toUpperCase();
+    const m = ctx.measureText(text);
+    const asc = m.fontBoundingBoxAscent ?? size * 0.8;
+    const desc = m.fontBoundingBoxDescent ?? size * 0.2;
+    const baseline = top + i * lh + (lh - (asc + desc)) / 2 + asc;
+    ctx.fillText(text, rect.left, baseline);
+  });
+
+  const data = ctx.getImageData(0, 0, W, H).data;
+  let filled = 0;
+  for (let p = 3; p < data.length; p += 4) if (data[p] > 128) filled++;
+  if (filled < 50) return null;
+
+  // an even grid over the glyphs, sized so it lands close to N dots
+  const step = Math.max(1, Math.floor(Math.sqrt(filled / N)));
+  const pts: number[] = [];
+  for (let y = 0; y < H; y += step) {
+    for (let x = 0; x < W; x += step) if (data[(y * W + x) * 4 + 3] > 128) pts.push(x, y);
+  }
+  const count = pts.length / 2;
+  // seeded shuffle so the subset (or the repeats) is spread over the whole name
+  const order = Array.from({ length: count }, (_, i) => i);
+  for (let i = count - 1; i > 0; i--) {
+    const j = Math.floor(seeded(i + 31) * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+
+  const hh = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z;
+  const vh = window.innerHeight;
+  const minX = rect.left, spanX = Math.max(1, rect.width);
+  const pos = new Float32Array(N * 3);
+  const delay = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const o = order[i % count];
+    const jitter = i < count ? 0 : step * 0.5;
+    const px = pts[o * 2] + (seeded(i + 41) - 0.5) * jitter;
+    const py = pts[o * 2 + 1] + (seeded(i + 43) - 0.5) * jitter;
+    pos[i * 3] = (px / W * 2 - 1) * hh * camera.aspect;
+    pos[i * 3 + 1] = -(py / vh * 2 - 1) * hh;
+    pos[i * 3 + 2] = (seeded(i + 47) - 0.5) * 0.12;
+    const line = Math.min(lines.length - 1, Math.max(0, Math.floor((py - top) / lh)));
+    delay[i] = ((px - minX) / spanX) * 0.7 + (line / Math.max(1, lines.length - 1)) * 0.3;
+  }
+  return { pos, delay };
+}
+
+// how long the name takes to write itself, in ms
+const WRITE_MS = 3300;
+
 // Per-scene brightness. Lane scenes are bright; scenes with copy over them stay faint.
 const OP_DESKTOP = [0.95, 0.08, 0.4, 0.08, 0.6, 0.1, 0.65];
 const OP_MOBILE = [0.4, 0.05, 0.06, 0.05, 0.08, 0.05, 0.12];
@@ -125,6 +205,11 @@ const vertex = /* glsl */ `
   attribute float aSize;
   attribute float aPhase;
   attribute vec3 aColor;
+  attribute vec3 aStart;
+  attribute float aDelay;
+  uniform float uWrite;
+  uniform float uBurst;
+  uniform float uCalm;
   uniform float uMix;
   uniform float uTime;
   uniform float uSize;
@@ -145,9 +230,19 @@ const vertex = /* glsl */ `
     p.xz = mat2(c, -s, s, c) * p.xz;
     p.y += sw * sin(aPhase * 2.0 + uTime) * 0.5;
 
-    // idle drift
-    p.x += cos(uTime * 0.5 + aPhase) * 0.03;
-    p.y += sin(uTime * 0.8 + aPhase) * 0.04;
+    // leaving the name: dots burst outward before settling into the next formation
+    p += normalize(aStart + 1e-4) * sw * uBurst * 3.0;
+
+    // writing the name: each dot flies in from the scattered cloud, left to right
+    float wl = clamp((uWrite - aDelay * 0.65) / 0.35, 0.0, 1.0);
+    wl = wl * wl * (3.0 - 2.0 * wl);
+    p = mix(aStart, p, wl);
+    p.y += wl * (1.0 - wl) * sin(aPhase) * 1.2;
+
+    // idle drift (held still while the name is readable)
+    float drift = 1.0 - uCalm * 0.8;
+    p.x += cos(uTime * 0.5 + aPhase) * 0.03 * drift;
+    p.y += sin(uTime * 0.8 + aPhase) * 0.04 * drift;
 
     vec4 w = modelMatrix * vec4(p, 1.0);
 
@@ -197,14 +292,22 @@ function buildAttributes(isMobile: boolean) {
   return { sizes, colors, phase, size: isMobile ? 3.4 : 4.6 };
 }
 
+/** Scroll position as a scene index. Sections sharing a data-scene value count as one span. */
 function readScene(scenes: HTMLElement[]) {
   const mid = window.scrollY + window.innerHeight * 0.5;
+  const spans = new Map<number, { top: number; bottom: number }>();
+  scenes.forEach((el, i) => {
+    const v = Number(el.dataset.scene ?? i);
+    const top = el.offsetTop, bottom = top + (el.offsetHeight || 1);
+    const s = spans.get(v);
+    if (s) { s.top = Math.min(s.top, top); s.bottom = Math.max(s.bottom, bottom); } else spans.set(v, { top, bottom });
+  });
   let t = 0;
-  for (let i = 0; i < scenes.length; i++) {
-    const top = scenes[i].offsetTop, h = scenes[i].offsetHeight || 1;
-    if (mid >= top) t = i + Math.min(1, (mid - top) / h);
-  }
-  return Math.max(0, Math.min(scenes.length - 1, t - 0.5 < 0 ? 0 : t - 0.5));
+  [...spans.keys()].sort((a, b) => a - b).forEach((v) => {
+    const { top, bottom } = spans.get(v)!;
+    if (mid >= top) t = v + Math.min(1, (mid - top) / Math.max(1, bottom - top));
+  });
+  return Math.max(0, Math.min(SCENES - 1, t - 0.5 < 0 ? 0 : t - 0.5));
 }
 
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
@@ -236,6 +339,7 @@ export default function DotField() {
       renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: "high-performance" });
     } catch {
       el.dataset.fallback = "1";
+      root.classList.remove("dotname-plan"); // no dots: show the text name
       endIntro();
       return;
     }
@@ -262,6 +366,11 @@ export default function DotField() {
     geo.setAttribute("aSize", new THREE.BufferAttribute(attrs.sizes, 1));
     geo.setAttribute("aPhase", new THREE.BufferAttribute(attrs.phase, 1));
     geo.setAttribute("aColor", new THREE.BufferAttribute(attrs.colors, 3));
+    // scattered cloud the name is written from (also the burst direction when it spreads)
+    const aStart = make((i) => { const [x, y, z] = ball(i + 101, 7, 0.45); return [x, y, z - 1.5]; });
+    const aDelay = new Float32Array(N);
+    geo.setAttribute("aStart", new THREE.BufferAttribute(aStart, 3));
+    geo.setAttribute("aDelay", new THREE.BufferAttribute(aDelay, 1));
     const tint = new THREE.Color(STAGES[0].color);
     const mat = new THREE.ShaderMaterial({
       vertexShader: vertex,
@@ -278,6 +387,9 @@ export default function DotField() {
         uPointer: { value: new THREE.Vector2(99, 99) },
         uTint: { value: tint },
         uTintAmt: { value: 0 },
+        uWrite: { value: 1 },
+        uBurst: { value: 0 },
+        uCalm: { value: 0 },
       },
     });
     const points = new THREE.Points(geo, mat);
@@ -381,6 +493,44 @@ export default function DotField() {
     let raf = 0;
     let running = true;
 
+    // ---- the name, written in dots (replaces the hero sphere) -----------
+    const h1 = document.querySelector<HTMLElement>(".hero-name");
+    let nameReady = false;
+    let writeStart = 0;
+    let alive = true;
+    const applyName = (replay: boolean) => {
+      if (!h1 || !alive) return;
+      const built = buildName(h1, camera);
+      if (!built) { // keep the sphere and show the text name
+        mat.uniforms.uWrite.value = 1;
+        if (!nameReady) root.classList.remove("dotname-plan");
+        return;
+      }
+      formations[0].set(built.pos);
+      aDelay.set(built.delay);
+      geo.attributes.aDelay.needsUpdate = true;
+      loaded = -1; // re-upload formation 0
+      if (!nameReady) root.classList.add("dotname");
+      nameReady = true;
+      if (replay) {
+        writeStart = performance.now();
+        mat.uniforms.uWrite.value = reduce || intro.active ? 1 : 0;
+      }
+      if (reduce) frame();
+    };
+    if (h1) {
+      if (!reduce && !intro.active) mat.uniforms.uWrite.value = 0; // hold the dots scattered until the font is in
+      document.fonts.ready.then(() => applyName(true)).catch(() => { mat.uniforms.uWrite.value = 1; root.classList.remove("dotname-plan"); });
+    } else {
+      root.classList.remove("dotname-plan");
+    }
+    let resizeT = 0;
+    const onNameResize = () => {
+      window.clearTimeout(resizeT);
+      resizeT = window.setTimeout(() => applyName(false), 200);
+    };
+    window.addEventListener("resize", onNameResize);
+
     const frame = () => {
       const time = (performance.now() - t0) / 1000 + shift;
       let A: Float32Array, B: Float32Array, frac: number, key: number, it = INTRO_END, k = 0;
@@ -420,16 +570,25 @@ export default function DotField() {
       u.uPointer.value.set(ptr.wx, ptr.wy);
       u.uSize.value = attrs.size * (inIntro ? 1.2 : 1);
 
+      // name: write it once, hold it still while readable, burst it apart on the way out
+      if (nameReady && writeStart && !reduce && !intro.active) u.uWrite.value = clamp01((performance.now() - writeStart) / WRITE_MS);
+      const calm = nameReady && !intro.active ? 1 - clamp01(smooth * 2.5) : 0;
+      u.uCalm.value = calm;
+      u.uBurst.value = nameReady && k === 0 && !intro.active ? 1 : 0;
+      root.classList.toggle("dotname-on", calm > 0.5);
+
       // brightness + stage tint
       const sceneGoal = table[k] + (table[Math.min(k + 1, SCENES - 1)] - table[k]) * frac;
-      const goal = intro.active ? (inIntro ? 1 : table[0]) : sceneGoal;
+      // the name is the headline, so it stays bright even on mobile
+      const goal = intro.active ? (inIntro ? 1 : table[0]) : Math.max(sceneGoal, calm * 0.95);
       u.uOpacity.value += (goal - u.uOpacity.value) * (reduce ? 1 : 0.06);
       tint.lerp(stageColors[stageIdx], 0.1);
       u.uTintAmt.value += ((inIntro ? 0.75 : 0) - u.uTintAmt.value) * 0.06;
 
       if (!reduce) {
-        const tx = inIntro ? STAGES[stageIdx].tilt : ptr.y * 0.1;
-        const ty = inIntro ? Math.sin(time * 0.8) * 0.45 : ptr.x * 0.2 + Math.sin(time * 0.15) * 0.2;
+        const steady = 1 - calm * 0.85; // barely tilt while the name is on screen, so it stays legible
+        const tx = inIntro ? STAGES[stageIdx].tilt : ptr.y * 0.1 * steady;
+        const ty = inIntro ? Math.sin(time * 0.8) * 0.45 : (ptr.x * 0.2 + Math.sin(time * 0.15) * 0.2) * steady;
         group.rotation.y += (ty - group.rotation.y) * 0.04;
         group.rotation.x += (tx - group.rotation.x) * 0.04;
       }
@@ -458,7 +617,11 @@ export default function DotField() {
     const skipBtn = skipRef.current;
     return () => {
       running = false;
+      alive = false;
       cancelAnimationFrame(raf);
+      window.clearTimeout(resizeT);
+      window.removeEventListener("resize", onNameResize);
+      root.classList.remove("dotname", "dotname-on", "dotname-plan");
       unlock();
       skipBtn?.removeEventListener("click", skip);
       if (intro.active) clearIntroClasses(); // leaving mid-intro must never leave the page locked

@@ -1,0 +1,58 @@
+/* Writing: the index and every post. One centred reading column, no side rail. */
+.article .post-wrap { width: min(720px, calc(100vw - 48px)); margin: 0 auto; }
+.article .post-wrap.is-wide { width: min(960px, calc(100vw - 48px)); }
+
+/* reading progress, pinned under the top bar */
+.read-progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 60; pointer-events: none; }
+.read-progress span { display: block; height: 100%; background: var(--signal); transform-origin: left; transform: scaleX(0); }
+
+/* header */
+.post-head { padding-bottom: 40px; border-bottom: 1px solid var(--hair-2); margin-bottom: 48px; }
+.post-meta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 28px 0 0; color: var(--text-3); }
+.article .post-head h1 { font-family: var(--font-heading); font-weight: 600; font-size: clamp(38px, 5.6vw, 68px); line-height: 1.02; letter-spacing: -0.035em; margin: 18px 0 22px; max-width: 18ch; }
+.post-lede { font-family: var(--font-heading); font-size: clamp(19px, 2vw, 25px); line-height: 1.4; letter-spacing: -0.01em; color: var(--text-2); max-width: 40ch; margin: 0; }
+.post-byline { display: flex; align-items: center; gap: 12px; margin: 32px 0 0; font-size: 15px; }
+.post-byline a { color: var(--text); text-decoration: none; font-weight: 500; display: block; }
+.post-byline a:hover { color: var(--signal); }
+.post-role { display: block; color: var(--text-3); font-size: 13px; }
+.post-avatar { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--signal); color: var(--on-signal); font: 800 17px/1 var(--font-display); font-variation-settings: "ROND" 100; }
+
+.post-draft-note { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; padding: 14px 18px; margin: 0 0 40px; border: 1px dashed var(--hair-2); border-radius: 10px; color: var(--text-2); font-size: 14px; }
+a.post.is-draft:hover .post-title { color: var(--text); }
+
+/* body typography */
+.post-body { font-size: clamp(17px, 1.35vw, 19px); line-height: 1.75; color: var(--text); }
+.post-body > * + * { margin-top: 1.25em; }
+.post-body p { max-width: 65ch; margin-bottom: 0; }
+.post-body > p:first-child::first-letter { float: left; font: 800 3.4em/0.82 var(--font-display); font-variation-settings: "ROND" 100; color: var(--signal); margin: 0.08em 0.1em 0 0; }
+.post-body h2 { font-family: var(--font-heading); font-weight: 600; font-size: clamp(24px, 2.4vw, 32px); line-height: 1.15; letter-spacing: -0.025em; margin-top: 2.2em; scroll-margin-top: 100px; }
+.post-body h2 + p { margin-top: 0.7em; }
+.post-body blockquote { margin: 2em 0; padding: 4px 0 4px 24px; border-left: 3px solid var(--signal); }
+.post-body blockquote p { font-family: var(--font-heading); font-size: clamp(21px, 2.1vw, 28px); line-height: 1.3; letter-spacing: -0.02em; color: var(--text); }
+.post-body a { color: var(--text); text-decoration-color: var(--signal); text-underline-offset: 3px; }
+
+/* footer: author, next/previous, call to action */
+.post-foot { margin-top: 72px; display: grid; gap: 40px; }
+.post-author { display: flex; gap: 18px; align-items: flex-start; padding: 28px; border: 1px solid var(--hair-2); border-radius: 12px; }
+.post-author .post-avatar { width: 52px; height: 52px; font-size: 22px; }
+.post-author .label { margin: 0 0 4px; color: var(--text-3); }
+.post-author-name { font-family: var(--font-heading); font-weight: 600; font-size: 21px; letter-spacing: -0.015em; margin: 0; }
+.post-author-bio { color: var(--text-2); font-size: 15px; line-height: 1.5; margin: 6px 0 12px; max-width: 52ch; }
+.post-link { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--signal); text-decoration: none; }
+.post-link:hover { text-decoration: underline; }
+.post-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.post-nav-item { display: grid; gap: 8px; padding: 20px 0; border-top: 1px solid var(--hair-2); text-decoration: none; }
+.post-nav-item.is-next { text-align: right; }
+.post-nav-item .label { color: var(--text-3); }
+.post-nav-title { font-family: var(--font-heading); font-weight: 500; font-size: 19px; line-height: 1.25; letter-spacing: -0.01em; }
+.post-nav-item:hover .post-nav-title { color: var(--signal); }
+.post-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-top: 32px; border-top: 1px solid var(--hair-2); }
+.post-cta p { font-family: var(--font-heading); font-size: 20px; letter-spacing: -0.015em; margin: 0; }
+.post-cta div { display: flex; flex-wrap: wrap; gap: 10px; }
+.post-time { color: var(--text-3); }
+
+@media (max-width: 600px) {
+  .post-nav { grid-template-columns: 1fr; }
+  .post-nav-item.is-next { text-align: left; }
+  .post-author { padding: 20px; }
+}

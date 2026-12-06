@@ -19,7 +19,7 @@ NEXT_PUBLIC_SITE_URL=https://your-domain.com
 
 ## Edit content
 
-Everything lives in **`content/site.ts`**: profile, manifesto, why-hire points, stack, products, experience, certifications, writing, quick answers.
+Everything lives in **`content/site.ts`**: profile, why-hire intro and points, about story, stack, products, experience, certifications, writing, quick answers.
 Anything in `[brackets]` is a placeholder. Placeholders are left out of the structured data and llms.txt automatically, but they still show on the page, so fill them in before launch.
 
 - Products: replace the three `[Product N]` entries (name, problem, summary, stack, phases owned, outcome with a number).
@@ -42,6 +42,6 @@ After launch: verify the domain in Google Search Console and Bing Webmaster Tool
 ## Motion
 
 - `components/DotField.tsx`: one fixed Three.js dot field that morphs per section (sphere → wall → ring → terrain → helix → cloud → sphere).
-- `components/ScrollFX.tsx`: GSAP ScrollTrigger: pinned manifesto, stack rows, horizontal products, timeline, section rail.
+- `components/ScrollFX.tsx`: GSAP ScrollTrigger: hero arrival, section reveals, why-hire diagrams, stack rows, horizontal products, timeline, section rail.
 - All motion is off under `prefers-reduced-motion`.
 "# hamza-v1-portfolio" 
