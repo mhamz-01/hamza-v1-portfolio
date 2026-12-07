@@ -8,6 +8,9 @@ import ContactCTA from "@/components/ContactCTA";
 import SystemBuild from "@/components/SystemBuild";
 import LaptopMockup from "@/components/LaptopMockup";
 import PhoneMockup from "@/components/PhoneMockup";
+import Deck from "@/components/Deck";
+import MobileNav from "@/components/MobileNav";
+import Faq from "@/components/Faq";
 import {
   ossStory,
   projectHref,
@@ -69,6 +72,8 @@ export default async function Home() {
 
       <header className="topbar">
         <a href="#top" className="wordmark" aria-label={`${person.name}, home`}>HAMZA</a>
+        {/* phones/tablets: current section + jump menu (desktop has the top nav and side rail) */}
+        <MobileNav sections={sections} />
         <nav aria-label="Primary" className="topnav">
           <a href="#why">Why hire</a>
           <Link href="/about/" data-umami-event="read-story" data-umami-event-from="home-nav">About</Link>
@@ -198,6 +203,8 @@ export default async function Home() {
             <h2 id="work-title" className="h2 ov-h2" data-reveal>{countWord(featuredProducts.length)} products I built end to end, from the first idea to a working app.</h2>
             <p className="ov-lede" data-reveal>Platforms for clients, a final-year team project and my own mobile app. Open any of them for the full case study.</p>
 
+            {/* one project at a time on every screen: swipe, arrows or the progress bar */}
+            <Deck label="Products" names={featuredProducts.map((p) => p.name)} all>
             <ul className="ov-grid">
               {featuredProducts.map((p, i) => {
                 const f = p.featured!;
@@ -230,6 +237,7 @@ export default async function Home() {
                 );
               })}
             </ul>
+            </Deck>
           </div>
 
         </section>
@@ -240,6 +248,7 @@ export default async function Home() {
             <p className="label">04 / Open source</p>
             <h2 id="oss-title" className="h2 ov-h2" data-reveal>{ossStory.title}</h2>
             <p className="ov-lede" data-reveal>A whiteboard and a text editor. Both came out of building EasyFlow, and both are open source under MIT, so you can drop them into your own app.</p>
+            <Deck label="Open source packages" names={libraries.map((l) => l.product)}>
             <ul className="ov-pkgs">
               {libraries.map((l, i) => (
                 <li key={l.slug} className="ov-pkg" data-reveal data-delay={i * 0.08}>
@@ -252,6 +261,7 @@ export default async function Home() {
                 </li>
               ))}
             </ul>
+            </Deck>
           </div>
         </section>
 
@@ -317,14 +327,7 @@ export default async function Home() {
 
             <div className="faq" aria-labelledby="faq-title">
               <h2 id="faq-title" className="label">Quick answers</h2>
-              <dl>
-                {faqs.map((f) => (
-                  <div key={f.q} className="faq-item" data-reveal>
-                    <dt>{f.q}</dt>
-                    <dd>{f.a}</dd>
-                  </div>
-                ))}
-              </dl>
+              <Faq items={faqs} />
             </div>
           </div>
           <footer className="footer wrap">

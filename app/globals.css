@@ -499,10 +499,11 @@ a.post:hover .post-title { color: var(--signal); }
 .book-foot { padding: 10px 22px; border-top: 1px solid var(--hair); font-size: 13px; color: var(--text-3); }
 .book-foot a { color: var(--text-2); }
 
-.faq dl { margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 40px; }
+.faq-list { margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0 40px; align-items: start; }
 .faq-item { border-top: 1px solid var(--hair-2); padding: 18px 0 24px; }
-.faq-item dt { font-family: var(--font-heading); font-weight: 500; font-size: 20px; line-height: 1.25; margin-bottom: 8px; }
-.faq-item dd { color: var(--text-2); font-size: 15px; }
+.faq-item summary { list-style: none; cursor: default; font-family: var(--font-heading); font-weight: 500; font-size: 20px; line-height: 1.25; margin-bottom: 8px; }
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-a { color: var(--text-2); font-size: 15px; }
 .footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 120px; padding-top: 20px; border-top: 1px solid var(--hair); }
 .footer a { text-decoration: none; }
 .footer a:hover { color: var(--text); }
@@ -512,6 +513,128 @@ a.post:hover .post-title { color: var(--signal); }
 .article h1 { font-family: var(--font-heading); font-weight: 500; font-size: clamp(36px, 5vw, 64px); line-height: 1.05; letter-spacing: -0.03em; margin: 16px 0 24px; max-width: 20ch; }
 .article .body p { font-size: 18px; line-height: 1.7; max-width: 65ch; margin-bottom: 1.2em; color: var(--text); }
 .back { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-3); text-decoration: none; }
+
+/* =====================================================================
+   Phones: every section focused on one idea, much less scrolling.
+   Desktop is untouched: everything below is inside max-width queries.
+   ===================================================================== */
+
+/* section menu in the top bar (components/MobileNav.tsx): no side rail below 900px */
+.mnav, .deck-head, .deck-dots { display: none; }
+@media (max-width: 899px) {
+  .topbar { gap: 10px; }
+  .mnav { display: block; position: relative; min-width: 0; margin-right: auto; }
+  .mnav-btn { display: inline-flex; align-items: center; gap: 8px; max-width: 46vw; padding: 9px 12px; border: 1px solid var(--hair-2); border-radius: 999px; background: color-mix(in srgb, var(--surface-0) 82%, transparent); color: var(--text); font: 11px/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; }
+  .mnav-n { color: var(--signal); }
+  .mnav-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mnav-caret { flex: none; width: 6px; height: 6px; border-right: 1.5px solid var(--text-2); border-bottom: 1.5px solid var(--text-2); transform: translateY(-2px) rotate(45deg); transition: transform 0.3s var(--ease); }
+  .mnav.is-open .mnav-caret { transform: translateY(1px) rotate(-135deg); }
+  .mnav-menu { position: fixed; top: 66px; left: 12px; right: 12px; z-index: 30; padding: 8px; border: 1px solid var(--hair-2); border-radius: 18px; background: color-mix(in srgb, var(--surface-1) 96%, transparent); backdrop-filter: blur(14px); box-shadow: 0 30px 60px -24px #000; animation: mnav-in 0.28s var(--ease) both; }
+  .mnav-menu[hidden] { display: none; }
+  .mnav-menu ol { display: grid; }
+  .mnav-menu a { display: flex; align-items: baseline; gap: 14px; padding: 14px 12px; border-radius: 12px; font: 500 18px/1.2 var(--font-heading); letter-spacing: -0.01em; color: var(--text-2); text-decoration: none; }
+  .mnav-menu a.is-on { color: var(--text); background: var(--surface-2); }
+  .mnav-menu .mnav-n { font: 11px/1 var(--font-mono); }
+  .mnav-progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; pointer-events: none; }
+  .mnav-progress span { display: block; height: 100%; background: var(--signal); transform-origin: left; transform: scaleX(0); }
+}
+@keyframes mnav-in { from { opacity: 0; transform: translateY(-8px); } }
+
+@media (max-width: 760px) {
+  .topbar { padding: 12px 16px; }
+  .wordmark { font-size: 23px; }
+  .topbar > .btn { padding: 10px 13px; font-size: 14px; }
+
+  /* tighter rhythm: each section reads as one screen-sized idea */
+  .why { padding: 48px 0 64px; }
+  .why-focus { padding: 3vh 0 7vh; }
+  .focus-text { font-size: 27px; }
+  .sysb { height: calc(var(--steps, 4) * 55svh + 100svh); } /* the 3D build: ~45% less scrolling per stage */
+  .stack { padding: 72px 0; }
+  .marquee { margin: 0 0 28px; }
+  .marquee-row { font-size: 40px; gap: 28px; }
+  .work { padding-top: 72px; }
+  .oss { padding: 72px 0; }
+  .experience { padding: 72px 0; }
+  .writing { padding: 72px 0; }
+  .contact { padding: 96px 0 32px; }
+  .contact .faq { margin-top: 64px; }
+  .footer { margin-top: 56px; }
+  .ov-lede { font-size: 17px; margin-bottom: 22px; }
+
+  /* stack: chips instead of one item per line */
+  .stack-grid { grid-template-columns: 1fr; gap: 16px; }
+  .stack-group { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; }
+  .stack-group dt { width: 100%; margin-bottom: 2px; }
+  .stack-group dd { font-size: 14px; padding: 6px 12px; border: 1px solid var(--hair-2); border-radius: 999px; background: color-mix(in srgb, var(--surface-1) 80%, transparent); }
+  .certs { margin-top: 28px; }
+
+  /* experience: a slimmer timeline */
+  .timeline { padding-left: 30px; }
+  .timeline .node { left: -30px; }
+  .timeline ol { gap: 30px; }
+
+  /* quick answers: an accordion (components/Faq.tsx) */
+  .faq-list { grid-template-columns: 1fr; }
+  .faq-item { padding: 0; }
+  .faq-item summary { cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0; padding: 18px 0; font-size: 18px; }
+  .faq-item summary::after { content: "+"; flex: none; display: grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--hair-2); border-radius: 50%; font: 17px/1 var(--font-mono); color: var(--text-2); transition: transform 0.3s var(--ease), color 0.3s, border-color 0.3s; }
+  .faq-item[open] summary::after { transform: rotate(45deg); color: var(--signal); border-color: var(--signal); }
+  .faq-a { padding: 0 0 20px; }
+
+  /* the deck on phones: cards a little narrower than the screen, so the next one peeks in */
+  .deck.is-on > ul { gap: 14px; margin: 0 -24px; padding: 4px 24px 8px; scroll-padding-inline: 24px; }
+  .deck.is-on > ul > li { flex: 0 0 88%; }
+  .deck-arrows button { width: 40px; height: 40px; }
+}
+
+/* the deck (components/Deck.tsx): one card in focus, swipe / arrow for the next.
+   On phones for Products and Open source; on every screen for Products (data-deck="all"). */
+.deck.is-on > ul { position: relative; display: flex; gap: 24px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+.deck.is-on > ul::-webkit-scrollbar { display: none; }
+.deck.is-on > ul:focus-visible { outline: 2px solid var(--signal); outline-offset: -2px; border-radius: 18px; }
+.deck.is-on > ul > li { flex: 0 0 100%; transform-origin: 50% 60%; will-change: transform, opacity; }
+.deck.is-on > ul > li.deck-snap { position: absolute; top: 0; width: 1px; height: 1px; padding: 0; border: 0; background: none; box-shadow: none; pointer-events: none; scroll-snap-align: start; scroll-snap-stop: always; }
+.deck.is-on .ov-feature, .deck.is-on .ov-pkg { background: var(--surface-1); backdrop-filter: none; box-shadow: -18px 0 40px -24px rgba(0, 0, 0, 0.9); }
+.deck.is-on .ov-feature.is-current, .deck.is-on .ov-pkg.is-current { border-color: color-mix(in srgb, var(--signal) 50%, var(--hair)); }
+/* the card in focus opens its device: the product's screen replaces the intro */
+.deck.is-on .ov-feature.is-current .lap-intro { opacity: 0; transform: scale(1.03); }
+.deck.is-on .ov-feature.is-current .lap-app { transform: none; }
+.deck.is-on .ov-feature.is-current .lap-lid, .deck.is-on .ov-feature.is-current .phn-body { transform: translateY(-4px); }
+
+.deck.is-on .deck-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.deck-count { flex: none; color: var(--text-3); }
+.deck-count b { color: var(--signal); font-weight: 400; }
+.deck-name { flex: 1; min-width: 0; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.deck-arrows { display: flex; gap: 8px; }
+.deck-arrows button { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--hair-2); border-radius: 50%; background: var(--surface-1); color: var(--text); font-size: 17px; cursor: pointer; transition: opacity 0.2s, border-color 0.2s, background 0.2s, color 0.2s; }
+.deck-arrows button:not(:disabled):active { border-color: var(--signal); }
+.deck-arrows button:disabled { opacity: 0.3; cursor: default; }
+@media (hover: hover) { .deck-arrows button:not(:disabled):hover { background: var(--signal); border-color: var(--signal); color: var(--on-signal); } }
+.deck.is-on .deck-dots { display: flex; align-items: center; gap: 6px; margin-top: 14px; }
+.deck-dots button { flex: 1; max-width: 56px; height: 24px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; align-items: center; }
+.deck-dots button span { display: block; height: 3px; border-radius: 2px; background: var(--hair-2); transition: background 0.3s var(--ease); }
+.deck-dots button.is-past span { background: color-mix(in srgb, var(--signal) 35%, var(--hair-2)); }
+.deck-dots button.is-on span { background: var(--signal); }
+.deck-dots button:hover span { background: var(--text-3); }
+.deck-dots button.is-on:hover span { background: var(--signal); }
+.deck-hint { margin-left: auto; color: var(--text-3); animation: deck-nudge 1.8s var(--ease) infinite; }
+@keyframes deck-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
+
+/* desktop: one project at a time, as a wide card: the device on the left, the story on the right */
+@media (min-width: 761px) {
+  .deck.is-on .deck-head { gap: 20px; margin-bottom: 20px; }
+  .deck.is-on .deck-name { font-size: 13px; }
+  .deck.is-on .deck-dots { margin-top: 20px; }
+  .deck.is-on .deck-dots button { max-width: 96px; }
+}
+@media (min-width: 1000px) {
+  .deck.is-on .ov-feature { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); }
+  .deck.is-on .ov-feature .ov-stage { aspect-ratio: auto; min-height: 460px; height: 100%; border-bottom: 0; border-right: 1px solid var(--hair); }
+  .deck.is-on .ov-feature .ov-feature-body { justify-content: center; gap: 14px; padding: 40px 40px 36px; }
+  .deck.is-on .ov-feature .ov-actions { margin-top: 18px; }
+  .deck.is-on .ov-feature .ov-tag { font-size: 20px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }

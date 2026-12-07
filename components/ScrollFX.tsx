@@ -71,8 +71,10 @@ export default function ScrollFX() {
         ScrollTrigger.create({ trigger: el, start: "top 80%", once: true, onEnter: () => window.setTimeout(() => el.classList.add("is-active"), 300) });
       });
 
-      // Generic reveals
+      // Generic reveals (not for cards inside an active deck: the deck moves those itself)
+      const phone = window.matchMedia("(max-width: 760px)").matches;
       gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
+        if (el.closest('.deck[data-deck="all"]') || (phone && el.closest(".deck"))) return;
         gsap.fromTo(el, { opacity: 0, y: 36 }, {
           opacity: 1, y: 0, duration: 0.9, ease: "power3.out",
           delay: Number(el.dataset.delay || 0),
