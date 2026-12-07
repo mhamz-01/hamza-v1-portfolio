@@ -7,7 +7,6 @@ import {
   certifications,
   faqs,
   stack,
-  writings,
   isPlaceholder,
   projectPages,
 } from "@/content/site";
@@ -156,15 +155,14 @@ export function homeGraph() {
   return { "@context": "https://schema.org", "@graph": graph };
 }
 
-export function articleGraph(slug: string) {
-  const w = writings.find((x) => x.slug === slug);
-  if (!w) return null;
+export function articleGraph(w: { slug: string; title: string; summary: string; date: string; updatedAt?: number }) {
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
     headline: w.title,
     description: w.summary,
     datePublished: w.date,
+    ...(w.updatedAt ? { dateModified: new Date(w.updatedAt).toISOString() } : {}),
     url: `${SITE_URL}/writing/${w.slug}/`,
     author: { "@type": "Person", "@id": personId, name: person.name, url: SITE_URL },
     mainEntityOfPage: `${SITE_URL}/writing/${w.slug}/`,

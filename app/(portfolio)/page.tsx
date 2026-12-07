@@ -19,14 +19,14 @@ import {
   products,
   libraries,
   experience,
-  writings,
   faqs,
   sections,
   certifications,
   isPlaceholder,
 } from "@/content/site";
 import { homeGraph, toJsonLd } from "@/lib/structured-data";
-import { formatDate } from "@/lib/writing";
+import { formatDate } from "@/lib/post-format";
+import { listPosts } from "@/lib/posts";
 
 
 /** Splits a line into words (for the scroll light-up); phrases in `marks` get a colour class. */
@@ -55,8 +55,9 @@ function MiniShot({ src, alt, w, h }: { src: string; alt: string; w: number; h: 
   );
 }
 
-export default function Home() {
+export default async function Home() {
   const featuredProducts = products.filter((p) => p.featured);
+  const latestPosts = (await listPosts({ publishedOnly: true })).slice(0, 3);
   const email = isPlaceholder(person.email) ? null : person.email;
   const calendly = !isPlaceholder(person.calendly) && /^https:\/\/calendly\.com\//.test(person.calendly) ? person.calendly : null;
 
@@ -281,13 +282,12 @@ export default function Home() {
           <div className="wrap">
             <p className="label">06 / Writing</p>
             <h2 id="writing-title" className="h2" data-reveal>Notes on building for clients, shipping fast and working with AI.</h2>
+            {latestPosts.length === 0 && <p className="post-sum" data-reveal>The first notes are on their way.</p>}
             <ul className="posts">
-              {writings.map((w) => (
+              {latestPosts.map((w) => (
                 <li key={w.slug} data-reveal>
-                  <Link href={`/writing/${w.slug}/`} className={`post${w.published ? "" : " is-draft"}`}>
-                    {w.published
-                      ? <time className="label" dateTime={w.date}>{formatDate(w.date)}</time>
-                      : <span className="label">Draft</span>}
+                  <Link href={`/writing/${w.slug}/`} className="post">
+                    <time className="label" dateTime={w.date}>{formatDate(w.date)}</time>
                     <span className="post-title">{w.title}</span>
                     <span className="post-sum">{w.summary}</span>
                     <span className="arrow" aria-hidden="true">→</span>

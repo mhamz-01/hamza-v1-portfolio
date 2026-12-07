@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { person, writings } from "@/content/site";
-import { formatDate, readingTime } from "@/lib/writing";
+import { person } from "@/content/site";
+import { formatDate, readingTime } from "@/lib/post-format";
+import { listPosts } from "@/lib/posts";
 
 export const metadata: Metadata = {
   title: "Writing",
@@ -9,8 +10,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/writing/" },
 };
 
-export default function WritingIndex() {
-  const sorted = [...writings].sort((a, b) => Number(b.published) - Number(a.published) || b.date.localeCompare(a.date));
+export default async function WritingIndex() {
+  const posts = await listPosts({ publishedOnly: true });
   return (
     <main id="main" className="article">
       <div className="post-wrap is-wide">
@@ -20,20 +21,22 @@ export default function WritingIndex() {
           <h1>Notes from building.</h1>
           <p className="post-lede">On understanding what clients need, designing systems that hold up, and working with AI without losing judgment.</p>
         </header>
-        <ul className="posts">
-          {sorted.map((w) => (
-            <li key={w.slug}>
-              <Link href={`/writing/${w.slug}/`} className={`post${w.published ? "" : " is-draft"}`}>
-                {w.published
-                  ? <time className="label" dateTime={w.date}>{formatDate(w.date)}</time>
-                  : <span className="label">Draft</span>}
-                <span className="post-title">{w.title}</span>
-                <span className="post-sum">{w.summary} {w.published && <span className="post-time">· {readingTime(w.body)} min read</span>}</span>
-                <span className="arrow" aria-hidden="true">→</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        {posts.length === 0 ? (
+          <p className="post-empty">The first notes are on their way.</p>
+        ) : (
+          <ul className="posts">
+            {posts.map((w) => (
+              <li key={w.slug}>
+                <Link href={`/writing/${w.slug}/`} className="post">
+                  <time className="label" dateTime={w.date}>{formatDate(w.date)}</time>
+                  <span className="post-title">{w.title}</span>
+                  <span className="post-sum">{w.summary} <span className="post-time">· {readingTime(w.body)} min read</span></span>
+                  <span className="arrow" aria-hidden="true">→</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </main>
   );

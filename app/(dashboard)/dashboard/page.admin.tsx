@@ -2,8 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import TrendChart from "@/components/dashboard/TrendChart";
 import ExcludeMe from "@/components/dashboard/ExcludeMe";
+import DashHeader from "@/components/dashboard/DashHeader";
 import { getSession } from "@/lib/dashboard/auth";
-import { logout } from "@/lib/dashboard/actions";
 import {
   RANGES, apiConfigured, getActive, getEventValues, getMetric, getSeries, getStats, toRange,
   type Row, type Stats,
@@ -71,21 +71,16 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const startAt = endAt - R.ms;
 
   const header = (live: number | null) => (
-    <header className="dash-head">
-      <div className="dash-brand">
-        <Link href="/" className="wordmark">HAMZA</Link>
-        <span className="label">Dashboard</span>
-      </div>
+    <DashHeader
+      current="analytics"
+      right={live !== null && <span className="dash-live label"><span className="dot dot-live" aria-hidden="true" />{n(live)} on the site now</span>}
+    >
       <nav className="dash-ranges" aria-label="Time range">
         {(Object.keys(RANGES) as (keyof typeof RANGES)[]).map((k) => (
           <Link key={k} href={`/dashboard?range=${k}`} className={k === range ? "is-on" : ""} aria-current={k === range ? "page" : undefined}>{k}</Link>
         ))}
       </nav>
-      <div className="dash-right">
-        {live !== null && <span className="dash-live label"><span className="dot dot-live" aria-hidden="true" />{n(live)} on the site now</span>}
-        <form action={logout}><button type="submit" className="btn dash-out">Sign out</button></form>
-      </div>
-    </header>
+    </DashHeader>
   );
 
   if (!apiConfigured()) {

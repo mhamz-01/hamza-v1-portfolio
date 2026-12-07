@@ -23,7 +23,7 @@ Everything lives in **`content/site.ts`**: profile, why-hire intro and points, a
 Anything in `[brackets]` is a placeholder. Placeholders are left out of the structured data and llms.txt automatically, but they still show on the page, so fill them in before launch.
 
 - Products: replace the three `[Product N]` entries (name, problem, summary, stack, phases owned, outcome with a number).
-- Writing: set `published: true` and fill `body` to publish a post. Drafts get no page in the sitemap and are `noindex`.
+- Writing: write and publish posts in the dashboard at `/dashboard/writing` (see "Dashboard" below). Drafts are private; only published posts get a page.
 - Stack: keep only what Hamza actually uses; remove the `[...?]` guesses.
 
 ## SEO and AEO (answer engines)
@@ -78,6 +78,17 @@ Your own analytics page: visitors, page views, visit → booked-call funnel, top
 2. In your Umami, create a **view-only** user that can see the website, sign in as that user, and create an API key (Settings → API keys) → `UMAMI_API_KEY`. A key carries its creator's access, so never make it as admin. (Alternative: `UMAMI_USERNAME` + `UMAMI_PASSWORD` of that user.)
 3. Put all of them in `.env.local` (local) and in Vercel → Settings → Environment Variables (live). Redeploy.
 4. Open `/dashboard/login`.
+
+**Writing (`/dashboard/writing`)**
+
+Posts live in Neon Postgres (database `portfolio`, table `posts`, created on first use). Set `DATABASE_URL` to that database's pooled connection string.
+
+- **New post** opens the editor: title, summary, then the post. Drafts autosave and stay private.
+- **Publish** puts it live instantly: the post page, /writing, the home page list, the sitemap and llms.txt refresh on their own, with no redeploy.
+- A published post only changes when you press **Update**, so half-finished edits never go live. **Unpublish** makes it a draft again.
+- Formatting: `## Heading`, `**bold**`, `*italic*`, `[link](https://…)`, `> quote`, `- list`, `1. list`, ``` code ```, `---`. The toolbar and Ctrl/⌘ + B / I / K / S do the same. The preview uses the same renderer as the live page.
+- Files: `lib/posts.ts` (database), `lib/post-format.ts` + `components/PostBody.tsx` (format, shared by site and preview), `lib/dashboard/post-actions.ts` (save/publish/delete, each checks the session), `components/dashboard/PostEditor.tsx`.
+- Without `DATABASE_URL` (e.g. the static export) the site shows the posts in `content/site.ts` instead; the first database run copies those in as drafts.
 
 **How it's secured**
 

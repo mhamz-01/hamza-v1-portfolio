@@ -10,15 +10,15 @@ import {
   projectPages,
   experience,
   certifications,
-  writings,
   faqs,
   isPlaceholder,
 } from "@/content/site";
+import { listPosts } from "@/lib/posts";
 
 const real = (s: string) => !isPlaceholder(s);
 
 /** llms.txt: a short, structured index for AI answer engines (llmstxt.org format). */
-export function llmsTxt() {
+export async function llmsTxt() {
   const lines: string[] = [];
   lines.push(`# ${person.name}`);
   lines.push("");
@@ -36,7 +36,7 @@ export function llmsTxt() {
   lines.push(`- [About Hamza](${SITE_URL}/about/): his story, from curious student to engineer who judges what AI agents build`);
   projectPages.forEach((p) => lines.push(`- [${p.name}](${SITE_URL}${p.href}): ${p.kind}. ${p.line}`));
   lines.push(`- [Full profile as plain text](${SITE_URL}/llms-full.txt): everything on the site in one file`);
-  const live = writings.filter((w) => w.published);
+  const live = await listPosts({ publishedOnly: true });
   if (live.length) {
     lines.push("");
     lines.push("## Writing");
