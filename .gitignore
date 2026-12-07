@@ -3,3 +3,7 @@ node_modules
 out
 *.tsbuildinfo
 next-env.d.ts
+
+# local settings and secrets (.env.example stays in the repo as the template)
+.env
+.env*.local

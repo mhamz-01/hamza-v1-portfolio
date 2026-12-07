@@ -70,14 +70,14 @@ export default function Home() {
         <a href="#top" className="wordmark" aria-label={`${person.name}, home`}>HAMZA</a>
         <nav aria-label="Primary" className="topnav">
           <a href="#why">Why hire</a>
-          <Link href="/about/">About</Link>
+          <Link href="/about/" data-umami-event="read-story" data-umami-event-from="home-nav">About</Link>
           <a href="#work">Products</a>
           <a href="#oss">Open source</a>
           <a href="#experience">Experience</a>
           <Link href="/writing/">Writing</Link>
         </nav>
         {/* data-book: glides to the booking calendar */}
-        <a href="#book" className="btn btn-signal" data-book>Book a call</a>
+        <a href="#book" className="btn btn-signal" data-book="topbar">Book a call</a>
       </header>
 
       <nav className="rail" aria-label="Sections">
@@ -141,7 +141,7 @@ export default function Home() {
             </SystemBuild>
 
             {/* next: read about Hamza */}
-            <Link href="/about/" className="about-cta" data-reveal>
+            <Link href="/about/" className="about-cta" data-reveal data-umami-event="read-story" data-umami-event-from="home-why">
               <span className="about-cta-text">
                 <span className="label c-signal">About Hamza · the short story</span>
                 <span className="about-cta-title">{aboutTeaser.title}</span>

@@ -68,6 +68,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <a className="skip" href="#main">Skip to content</a>
+        {/* app/(portfolio) = the public site, app/(dashboard) = the private analytics dashboard */}
         {children}
       </body>
     </html>

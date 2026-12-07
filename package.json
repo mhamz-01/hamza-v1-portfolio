@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "export": "STATIC_EXPORT=1 next build"
+    "export": "STATIC_EXPORT=1 next build",
+    "dashboard:setup": "node scripts/dashboard-setup.mjs"
   },
   "dependencies": {
     "gsap": "3.15.1",

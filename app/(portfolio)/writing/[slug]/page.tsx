@@ -104,7 +104,7 @@ export default async function Post({ params }: { params: Promise<{ slug: string 
           <div className="post-cta">
             <p>Have something that needs building?</p>
             <div>
-              <Link href="/#book" className="btn btn-signal">Book a call</Link>
+              <Link href="/#book" className="btn btn-signal" data-umami-event="book-call-click" data-umami-event-from="post-end">Book a call</Link>
               <Link href="/writing/" className="btn">All writing</Link>
             </div>
           </div>

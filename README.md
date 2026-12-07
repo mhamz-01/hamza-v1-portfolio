@@ -29,7 +29,7 @@ Anything in `[brackets]` is a placeholder. Placeholders are left out of the stru
 ## SEO and AEO (answer engines)
 
 - `app/layout.tsx`: title, description, canonical, Open Graph (profile), Twitter card, robots.
-- `app/opengraph-image.png`: social preview (re-capture after the hero changes).
+- `app/(portfolio)/opengraph-image.png`: social preview (re-capture after the hero changes).
 - `lib/structured-data.ts`: one JSON-LD `@graph` with WebSite, ProfilePage, Person (job, employer, skills, credentials, sameAs), experience as roles, products as an ItemList, and FAQPage.
 - Quick answers block on the page mirrors the FAQPage data, written as direct, quotable answers.
 - `/llms.txt` and `/llms-full.txt`: plain-text profile for LLM crawlers (llmstxt.org format).
@@ -38,6 +38,59 @@ Anything in `[brackets]` is a placeholder. Placeholders are left out of the stru
 - Every word is server-rendered HTML; animations only style what is already there.
 
 After launch: verify the domain in Google Search Console and Bing Webmaster Tools, submit the sitemap, and run the page through Google's Rich Results Test.
+
+## Analytics (Umami)
+
+Visitor counts and actions go to [Umami](https://umami.is): no cookies, so no consent banner. Umami is self-hosted: its own Vercel project, storing data in a free Neon Postgres database.
+
+```
+browser ──► this site /stats/* (rewrite) ──► Umami app (Vercel) ──► Neon Postgres
+/dashboard (server) ──► Umami API, signed in as a view-only user ──┘
+```
+
+1. Your Umami (`https://umami-analytics-lerl.vercel.app`), its website ID and the counted domain (`hamza-v1-portfolio.vercel.app`) are the defaults in `lib/analytics.ts`. Override with `NEXT_PUBLIC_UMAMI_HOST` / `NEXT_PUBLIC_UMAMI_WEBSITE_ID` / `NEXT_PUBLIC_UMAMI_DOMAINS` if they change.
+2. Got a custom domain later? Add it to `NEXT_PUBLIC_UMAMI_DOMAINS` (and set `NEXT_PUBLIC_SITE_URL`), or visits on it won't be counted.
+3. The script only loads in production builds, so `npm run dev` never counts as a visit.
+
+- `components/Analytics.tsx`: loads the script, from `app/(portfolio)/layout.tsx` (portfolio pages only; the dashboard isn't tracked).
+- `lib/analytics.ts`: settings and `track()` for custom events.
+- `next.config.ts`: on a server host (Vercel) the script is served from `/stats/` on your own domain, so ad blockers miss it more often. The static export loads it from Umami directly.
+
+Events you'll see in Umami → Events:
+
+| Event | When | Extra data |
+|---|---|---|
+| `book-call-open` | the booking window opens | `from`: contact, topbar, other-page |
+| `booking-completed` | Calendly confirms a booking | |
+| `book-call-click` | a Book a call link on another page | `from`: about-topbar, about-end, project-topbar, project-end, writing-topbar, post-end |
+| `email-copied` | the email address is copied | |
+| `email-write` | "Write an email" / "email instead" | `from`: contact, booking-window |
+| `calendar-new-tab` | the calendar is opened in a new tab | |
+| `read-story` | a link to /about/ from the home page | `from`: home-why, home-nav |
+
+## Dashboard (private, /dashboard)
+
+Your own analytics page: visitors, page views, visit → booked-call funnel, top pages, sources, countries, devices, events. It reads from Umami's API and needs a server host (Vercel); the static export leaves it out.
+
+**Set up**
+
+1. `npm run dashboard:setup`: choose a password (and, recommended, an authenticator-app code). It prints `DASHBOARD_PASSWORD_HASH`, `DASHBOARD_SESSION_SECRET` and optionally `DASHBOARD_TOTP_SECRET`.
+2. In your Umami, create a **view-only** user that can see the website, sign in as that user, and create an API key (Settings → API keys) → `UMAMI_API_KEY`. A key carries its creator's access, so never make it as admin. (Alternative: `UMAMI_USERNAME` + `UMAMI_PASSWORD` of that user.)
+3. Put all of them in `.env.local` (local) and in Vercel → Settings → Environment Variables (live). Redeploy.
+4. Open `/dashboard/login`.
+
+**How it's secured**
+
+- Only a salted scrypt hash of the password is stored; the password itself is never kept anywhere.
+- Optional authenticator code (TOTP); a code can't be reused.
+- Session: a signed cookie (HMAC-SHA256), `HttpOnly`, `Secure`, `SameSite=Strict`, `__Host-` prefix, 8 hours. Running setup again (new password) or changing `DASHBOARD_SESSION_SECRET` signs every session out.
+- Login is a server action: Next.js rejects posts from other origins. Attempts are limited (5 per IP, 25 in total per 15 minutes, per server instance), every failure waits ~0.5–1 s, and the error never says which part was wrong.
+- The Umami credentials and the dashboard secrets are server-only (no `NEXT_PUBLIC_`), so they never reach a browser.
+- `/dashboard` sends `noindex`, `no-store`, no-framing and a strict referrer policy, and is disallowed in robots.txt.
+- Missing or malformed settings fail closed: nobody can sign in.
+- Signing in also stops your own browser being counted in Umami.
+
+Files: `app/(dashboard)/` (pages, layout, styles; `*.admin.tsx`), `components/dashboard/*` (form, chart), `lib/dashboard/auth.ts` (password, code, session, limits), `lib/dashboard/actions.ts` (sign in/out), `lib/dashboard/umami-api.ts` (data), `scripts/dashboard-setup.mjs`.
 
 ## Motion
 

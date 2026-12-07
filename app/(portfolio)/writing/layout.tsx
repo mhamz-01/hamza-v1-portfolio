@@ -14,7 +14,7 @@ export default function WritingLayout({ children }: { children: React.ReactNode 
           <Link href="/#work">Products</Link>
           <Link href="/writing/">Writing</Link>
         </nav>
-        <Link href="/#book" className="btn btn-signal">Book a call</Link>
+        <Link href="/#book" className="btn btn-signal" data-umami-event="book-call-click" data-umami-event-from="writing-topbar">Book a call</Link>
       </header>
       {children}
     </>

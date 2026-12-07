@@ -15,7 +15,7 @@ export default function WorkLayout({ children }: { children: React.ReactNode }) 
           <Link href="/#experience">Experience</Link>
           <Link href="/writing/">Writing</Link>
         </nav>
-        <Link href="/#book" className="btn btn-signal">Book a call</Link>
+        <Link href="/#book" className="btn btn-signal" data-umami-event="book-call-click" data-umami-event-from="project-topbar">Book a call</Link>
       </header>
       <ProjectFX />
       {children}

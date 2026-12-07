@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { track } from "@/lib/analytics";
 
 type Props = { calendly: string | null; email: string | null; name: string };
 
@@ -39,12 +40,14 @@ export default function ContactCTA({ calendly, email, name }: Props) {
     if (calendly) setSrc((s) => s ?? embedUrl(calendly));
   }, [calendly]);
 
-  const openBooking = useCallback((e?: Event | React.MouseEvent) => {
+  // `from` says which button opened it (analytics): contact, topbar, another page, ...
+  const openBooking = useCallback((e?: Event | React.MouseEvent, from = "contact") => {
     if (!calendly) return;
     e?.preventDefault();
     opener.current = document.activeElement as HTMLElement | null;
     preload();
     setOpen(true);
+    track("book-call-open", { from });
   }, [calendly, preload]);
 
   const close = useCallback(() => {
@@ -65,10 +68,11 @@ export default function ContactCTA({ calendly, email, name }: Props) {
   // data-book anywhere opens the panel; /#book (from other pages) opens it on arrival
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
-      if ((e.target as HTMLElement).closest("[data-book]")) openBooking(e);
+      const t = (e.target as HTMLElement).closest<HTMLElement>("[data-book]");
+      if (t) openBooking(e, t.dataset.book || "link");
     };
     document.addEventListener("click", onClick);
-    if (window.location.hash === "#book") openBooking();
+    if (window.location.hash === "#book") openBooking(undefined, "other-page");
     return () => document.removeEventListener("click", onClick);
   }, [openBooking]);
 
@@ -77,7 +81,10 @@ export default function ContactCTA({ calendly, email, name }: Props) {
     const onMsg = (e: MessageEvent) => {
       let h = "";
       try { h = new URL(e.origin).hostname; } catch { return; }
-      if (/(^|\.)calendly\.com$/.test(h) && e.data?.event === "calendly.event_scheduled") setBooked(true);
+      if (/(^|\.)calendly\.com$/.test(h) && e.data?.event === "calendly.event_scheduled") {
+        setBooked(true);
+        track("booking-completed");
+      }
     };
     window.addEventListener("message", onMsg);
     return () => window.removeEventListener("message", onMsg);
@@ -117,6 +124,7 @@ export default function ContactCTA({ calendly, email, name }: Props) {
       ta.remove();
     }
     setCopied(true);
+    track("email-copied");
     window.setTimeout(() => setCopied(false), 1800);
   };
 
@@ -152,7 +160,7 @@ export default function ContactCTA({ calendly, email, name }: Props) {
             <span className="cta-email-text">{email ?? "[Add email]"}</span>
             <span className="cta-email-state" aria-live="polite">{copied ? "Copied ✓" : "Copy"}</span>
           </button>
-          {mailto && <a className="cta-mail-link" href={mailto}>Write an email <span className="cta-arrow" aria-hidden="true">→</span></a>}
+          {mailto && <a className="cta-mail-link" href={mailto} data-umami-event="email-write" data-umami-event-from="contact">Write an email <span className="cta-arrow" aria-hidden="true">→</span></a>}
         </div>
       </div>
 
@@ -195,8 +203,8 @@ export default function ContactCTA({ calendly, email, name }: Props) {
               )}
             </div>
             <p className="book-foot">
-              Calendar not loading? <a href={calendly} target="_blank" rel="noopener">Open it in a new tab</a>
-              {mailto && <> or <a href={mailto}>email instead</a></>}.
+              Calendar not loading? <a href={calendly} target="_blank" rel="noopener" data-umami-event="calendar-new-tab">Open it in a new tab</a>
+              {mailto && <> or <a href={mailto} data-umami-event="email-write" data-umami-event-from="booking-window">email instead</a></>}.
             </p>
           </div>
         </div>

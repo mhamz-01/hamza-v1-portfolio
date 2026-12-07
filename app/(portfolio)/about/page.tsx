@@ -22,7 +22,7 @@ export default function About() {
           <Link href="/#experience">Experience</Link>
           <Link href="/writing/">Writing</Link>
         </nav>
-        <Link href="/#book" className="btn btn-signal">Book a call</Link>
+        <Link href="/#book" className="btn btn-signal" data-umami-event="book-call-click" data-umami-event-from="about-topbar">Book a call</Link>
       </header>
       <StoryFX />
 
@@ -77,7 +77,7 @@ export default function About() {
           <div className="story-cta" data-story>
             <p>Have something that needs building?</p>
             <div>
-              <Link href="/#book" className="btn btn-signal">Book a call</Link>
+              <Link href="/#book" className="btn btn-signal" data-umami-event="book-call-click" data-umami-event-from="about-end">Book a call</Link>
               <Link href="/#work" className="btn">See the work</Link>
             </div>
           </div>

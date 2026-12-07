@@ -13,9 +13,11 @@ const aiCrawlers = [
 
 export default function robots(): MetadataRoute.Robots {
   return {
+    // the private dashboard and the analytics path stay out of every index
+    // (the dashboard also sends noindex headers and requires a login)
     rules: [
-      { userAgent: "*", allow: "/" },
-      ...aiCrawlers.map((ua) => ({ userAgent: ua, allow: "/" })),
+      { userAgent: "*", allow: "/", disallow: ["/dashboard", "/stats/"] },
+      ...aiCrawlers.map((ua) => ({ userAgent: ua, allow: "/", disallow: ["/dashboard", "/stats/"] })),
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,
