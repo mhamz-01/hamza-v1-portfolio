@@ -34,7 +34,7 @@ export const person = {
 };
 
 /**
- * The focused statement at the top of Why hire. Words light up as you scroll;
+ * The focused statement of Why hire (home page, with the full cards on the About page);
  * the phrases in `highlights` pick up a phase colour.
  */
 export const whyIntro = {
@@ -89,8 +89,8 @@ export const whyHire = [
  * Only what Hamza has said about himself: don't add claims here without him.
  */
 export const aboutTeaser = {
-  title: "A curious student who kept his judgment when AI arrived.",
-  body: "He started with the basics, delivered a final-year project for his seniors in his second semester, and kept reading concepts as AI took over manual coding, so he can judge what agents build.",
+  title: "A curious student who got his hands dirty building systems.",
+  body: "Always good about his commitments as a student, he wanted to know how systems work, then started building them. He kept reading concepts as AI took over manual coding, so he can judge what agents build.",
 };
 
 export const story = [
@@ -99,28 +99,38 @@ export const story = [
     tag: "Curious",
     title: "It started with a question.",
     body: [
-      "Hamza is a software engineering student who was always curious about how things work in the bigger picture.",
-      "So he started where everyone starts: the basics of programming.",
+      "Hamza was a student who was always curious about how systems work, and how things fit together in the bigger picture.",
     ],
   },
   {
     k: "02",
-    tag: "Second semester",
-    title: "A final-year project, in his second semester.",
+    tag: "Committed",
+    title: "He took his commitments seriously.",
     body: [
-      "While still in his second semester, he delivered a final-year project for his seniors.",
+      "He was always good about his academic commitments.",
+      "That habit is what led him to become a better professional.",
     ],
   },
   {
     k: "03",
-    tag: "Moving forward",
-    title: "From the basics to an internship.",
+    tag: "Hands dirty",
+    title: "Until he stepped in.",
     body: [
-      "He kept moving forward, from the basics of programming to landing an internship.",
+      "Being curious about systems was one thing. At some point he stepped in and got his hands dirty, building them himself.",
+      "He started where everyone starts: the basics of programming.",
     ],
   },
   {
     k: "04",
+    tag: "Second semester",
+    title: "A final-year project, in his second semester.",
+    body: [
+      "While still in his second semester, he delivered a final-year project for his seniors.",
+      "He kept moving forward, from the basics of programming to landing an internship.",
+    ],
+  },
+  {
+    k: "05",
     tag: "The shift",
     title: "Then the way code gets written changed.",
     body: [
@@ -129,7 +139,7 @@ export const story = [
     ],
   },
   {
-    k: "05",
+    k: "06",
     tag: "Reading",
     title: "So he read more. And more.",
     body: [
@@ -137,7 +147,7 @@ export const story = [
     ],
   },
   {
-    k: "06",
+    k: "07",
     tag: "Now",
     title: "Faster, and still the one who judges.",
     body: [
@@ -150,13 +160,13 @@ export const story = [
 /** Tech stack. Items in [brackets] are guesses: confirm or remove. */
 export const stack: { group: string; items: string[] }[] = [
   { group: "Languages", items: ["TypeScript", "JavaScript", "Python", "Java"] },
-  { group: "Frontend", items: ["React", "Next.js", "Tailwind CSS", "shadcn/ui"] },
+  { group: "Frontend", items: ["React", "Next.js", "Tailwind CSS", "shadcn/ui", "TanStack Query", "Three.js"] },
   { group: "Mobile", items: ["React Native", "[Expo?]"] },
-  { group: "Backend", items: ["Node.js", "Express", "Python", "[FastAPI / Django?]", "REST APIs"] },
-  { group: "Data", items: ["PostgreSQL", "Supabase"] },
-  { group: "Cloud", items: ["AWS Lambda"] },
+  { group: "Backend", items: ["Node.js", "Express", "Python", "[FastAPI / Django?]", "REST APIs", "Clerk"] },
+  { group: "Data", items: ["PostgreSQL", "Supabase", "Neon"] },
+  { group: "Cloud", items: ["AWS Lambda", "Cloudflare R2"] },
   { group: "AI", items: ["Agentic AI", "[LLM APIs?]", "AI coding tools"] },
-  { group: "Ship", items: ["Git / GitHub", "Vercel", "Railway", "[CI/CD?]"] },
+  { group: "Ship", items: ["Git / GitHub", "Vercel", "Railway", "GitHub Actions", "npm"] },
 ];
 
 export type Phase = "discover" | "design" | "build" | "ship";

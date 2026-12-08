@@ -84,25 +84,6 @@ const portals = [
   },
 ];
 
-// One contribution, from phone to ledger
-const money = [
-  { n: "01", who: "Volunteer", k: "Sends it", v: "Amount and a receipt photo, from the Contribute tab. The receipt goes to Supabase Storage; the month shows Pending.", src: "v-contribute", alt: "Volunteer Contribute tab: November's Rs. 1,000 pending, earlier months approved" },
-  { n: "02", who: "Manager", k: "Reviews it", v: "A queue with each receipt. Approve, reject with a note, or correct the amount if the screenshot says otherwise.", src: "m-payments", alt: "Manager payments: pending contributions with receipt thumbnails, Approve and Reject buttons" },
-  { n: "03", who: "System", k: "Books it", v: "Approved money lands in the totals and the ledger. Expenses and one-off donations go in the same ledger, so the balance is always one number.", src: "m-accounts", alt: "Manager accounts: all-time balance Rs. 61,500 and a ledger of funds and expenses" },
-];
-
-// Days of a 30-day month that get a payment reminder
-const PAY_DAYS = [5, 15, 25];
-
-const engineering = [
-  { k: "One file is the security boundary", v: "Edge middleware verifies the token, keeps each role to its routes and passes the verified identity on in headers. Handlers never trust a “who did this” field from the client." },
-  { k: "Tokens that work at the edge", v: "Sessions are signed with HMAC-SHA256 through the Web Crypto API, so the same check runs in Edge middleware and in Node handlers. PINs are stored hashed." },
-  { k: "Layers with one job each", v: "Route handler → service → repository. Only repositories write queries; services get just the dependencies they need, wired in one container file." },
-  { k: "Rules the screen and server share", v: "Streaks, marking windows and reminder dates are pure functions in a shared package. The Reminders tab shows exactly what the job will send." },
-  { k: "Fast without a heavy backend", v: "SWR keeps the cache for the session, writes show before the server confirms, other tabs prefetch when the browser is idle, and panels load as separate bundles." },
-  { k: "Posters that draw themselves", v: "Each sports event’s poster is rendered to PNG on the server with next/og from the event’s current details. Change the venue, the poster changes." },
-];
-
 /** Three portals on one database: organisers run it, volunteers check in and pay, students learn. */
 export default function GuidedPathwayPage() {
   return (
@@ -221,178 +202,23 @@ export default function GuidedPathwayPage() {
         <div data-reveal><TopicCheckIn /></div>
       </section>
 
-      {/* MONEY: one contribution, phone to ledger */}
-      <section className="wrap gp-money" aria-labelledby="gp-money-title">
-        <p className="label c-signal">Contributions</p>
-        <h2 id="gp-money-title" className="ef-h2">From a screenshot in chat to a reviewed ledger</h2>
-        <p className="pj-lead">The monthly contribution used to be a screenshot in a group chat and a name crossed off a list. Now it is three steps, and nobody has to match anything by hand.</p>
-        <ol className="gp-steps">
-          {money.map((m, i) => (
-            <li key={m.n} className="gp-step" data-reveal data-delay={i * 0.08}>
-              <figure>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`${S}${m.src}.webp`} alt={m.alt} width={1728} height={1080} loading="lazy" decoding="async" />
-              </figure>
-              <p className="label"><span className="gp-step-n">{m.n}</span>{m.who}</p>
-              <h3>{m.k}</h3>
-              <p>{m.v}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      {/* REMINDERS: the month as the job sees it */}
-      <section className="wrap gp-remind" aria-labelledby="gp-remind-title">
-        <div className="gp-remind-text">
-          <p className="label c-signal">Automated reminders</p>
-          <h2 id="gp-remind-title" className="ef-h2">Nobody has to chase anyone</h2>
-          <p className="ef-lead">One job runs every morning at 10 AM, Pakistan time. It works out who needs a nudge, emails them, and logs every send. The manager can still send one by hand, or open a ready-made WhatsApp message.</p>
-          <ul className="gp-rules">
-            <li><b className="c-signal">Payment</b> On the 5th to everyone who hasn’t submitted this month, then on the 15th and 25th to whoever still hasn’t.</li>
-            <li><b className="c-design">Attendance</b> Once, when someone has missed 3 classes in a row.</li>
-            <li><b className="c-discover">Catch-up</b> A missed run is made up the next day, and dates follow Pakistan time, not the server’s UTC.</li>
-          </ul>
-        </div>
-        <figure className="gp-cal" data-reveal aria-label="A month of reminders: a check every day at 10 AM, payment emails on the 5th, 15th and 25th">
-          <figcaption className="label"><span>November</span><span><i className="gp-key is-pay" />Payment email <i className="gp-key" />Daily check</span></figcaption>
-          <ol>
-            {Array.from({ length: 30 }, (_, k) => k + 1).map((d) => (
-              <li key={d} className={PAY_DAYS.includes(d) ? "is-pay" : ""}>
-                <span>{d}</span>
-                {PAY_DAYS.includes(d) && <em>{d === 5 ? "1st" : d === 15 ? "2nd" : "3rd"}</em>}
+      {/* HOW IT'S BUILT: one compact view */}
+      <section className="wrap am-eng" aria-labelledby="gp-eng-title">
+        <p className="label">Under the hood</p>
+        <h2 id="gp-eng-title" className="ef-h2">A real backend, kept small</h2>
+        <p className="ef-lead">About 19,500 lines of TypeScript, 59 API endpoints and 20 database migrations in one monorepo. Edge middleware checks every request’s role before any handler runs.</p>
+        <figure className="arch" data-reveal aria-labelledby="gp-arch">
+          <figcaption id="gp-arch" className="label">How it’s built</figcaption>
+          <ol className="arch-flow">
+            {f.architecture.map((a, i) => (
+              <li key={a.layer} className={`arch-node c-${(["discover", "design", "build"] as const)[i % 3]}`}>
+                <span className="label">{a.layer}</span>
+                <strong>{a.tech}</strong>
+                <span className="arch-role">{a.role}</span>
               </li>
             ))}
           </ol>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`${S}m-reminders.webp`} alt="Manager Reminders: the rules, three payment reminders scheduled for tomorrow at 10 AM with Send now and WhatsApp buttons, and the activity log" width={1728} height={1080} loading="lazy" decoding="async" />
         </figure>
-      </section>
-
-      {/* ONE LOGIN: a volunteer who is also a student */}
-      <section className="wrap gp-twin" aria-labelledby="gp-twin-title">
-        <div className="am-try-head">
-          <div>
-            <p className="label c-design">One login, two roles</p>
-            <h2 id="gp-twin-title" className="ef-h2">Same lectures, no second password</h2>
-          </div>
-          <p className="pj-lead am-try-lead">Many volunteers also joined the Tafsir course. They sign in once. The middleware presents their linked student record to the student routes, so the whole learning portal works for them, and not one student handler had to change.</p>
-        </div>
-        <div className="gp-twin-pair">
-          <figure data-reveal>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`${S}v-learn.webp`} alt="The Tafsir course inside the volunteer portal, under the Learn tab" width={1728} height={1080} loading="lazy" decoding="async" />
-            <figcaption className="label">Volunteer login · Learn tab</figcaption>
-          </figure>
-          <span className="gp-twin-eq" aria-hidden="true">=</span>
-          <figure data-reveal data-delay={0.08}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`${S}s-lectures.webp`} alt="The same Tafsir course in the student portal, under Lectures" width={1728} height={1080} loading="lazy" decoding="async" />
-            <figcaption className="label">Student login · Lectures</figcaption>
-          </figure>
-        </div>
-      </section>
-
-      {/* BEYOND THE CIRCLE: public sign-ups and sports events */}
-      <section className="wrap gp-public" aria-labelledby="gp-public-title">
-        <p className="label c-discover">No login needed</p>
-        <h2 id="gp-public-title" className="ef-h2">Sign-ups that run themselves</h2>
-        <p className="pj-lead">The Tafsir course and the circle’s sports events take sign-ups through public pages. Registrations land in the manager portal; Tafsir logins go out by email in batches, within the day’s email budget.</p>
-        <div className="gp-public-grid">
-          {[
-            { src: "signup-tafsir", t: "Tafsir registration", alt: "Public Quran Tafsir Class registration form: name, email, phone, city, age, gender and education" },
-            { src: "signup-sports", t: "Sports sign-up", alt: "Public sign-up for Friday Night Futsal: date, venue, ticket price and slots left, then a short form" },
-            { src: "m-sports", t: "Events, with posters", alt: "Manager sports events: Friday Night Futsal and a Cricket Tournament, with Poster, registration link and paid counts" },
-          ].map((x, i) => (
-            <figure key={x.src} data-reveal data-delay={i * 0.06}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`${S}${x.src}.webp`} alt={x.alt} width={1728} height={1080} loading="lazy" decoding="async" />
-              <figcaption className="label">{x.t}</figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
-
-      {/* PHONES: the same three portals, in a pocket */}
-      <section className="gp-phones-sec" aria-labelledby="gp-phones-title">
-        <div className="wrap">
-          <p className="label">Phone first</p>
-          <h2 id="gp-phones-title" className="ef-h2">Built for the phone in the halaqah</h2>
-          <p className="pj-lead">Most people open it sitting in class. On a phone the side menu becomes a bottom tab bar and only the content scrolls, and each screen is kept in the URL, so Back, refresh and shared links all work.</p>
-        </div>
-        <div className="gp-phones">
-          {[
-            { src: "phone-volunteer", t: "Volunteer", alt: "Volunteer Today on a phone: everything done for now, with a bottom tab bar", sp: -0.06 },
-            { src: "phone-student", t: "Student", alt: "Student home on a phone: the next class and a 5-week streak", sp: 0.05 },
-            { src: "phone-manager", t: "Manager", alt: "Manager home on a phone: the month's totals and quick actions", sp: -0.03 },
-          ].map((x) => (
-            <figure key={x.src} className="gp-phone" data-speed={x.sp}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`${S}${x.src}.webp`} alt={x.alt} width={780} height={1688} loading="lazy" decoding="async" />
-              <figcaption className="label">{x.t}</figcaption>
-            </figure>
-          ))}
-        </div>
-      </section>
-
-      {/* ENGINEERING */}
-      <section className="wrap am-eng" aria-labelledby="gp-eng-title">
-        <div className="am-eng-head">
-          <div>
-            <p className="label">Under the hood</p>
-            <h2 id="gp-eng-title" className="ef-h2">A real backend, kept small</h2>
-            <p className="ef-lead">About 19,500 lines of TypeScript, 59 API endpoints and 20 database migrations, in an npm workspaces monorepo. Every request takes the same path down.</p>
-          </div>
-          <ol className="gp-path" data-reveal aria-label="The path of a request">
-            {[
-              { k: "Browser", v: "SWR hooks, one folder per feature" },
-              { k: "Edge middleware", v: "Verify token · role check · attach identity" },
-              { k: "Route handler", v: "Validate with zod · call a service" },
-              { k: "Service", v: "Marking windows, ownership, streaks, totals" },
-              { k: "Repository", v: "The only layer that writes queries" },
-              { k: "Supabase", v: "Postgres · Storage for receipts" },
-            ].map((l, i) => (
-              <li key={l.k} style={{ "--i": i } as React.CSSProperties}><strong>{l.k}</strong><span>{l.v}</span></li>
-            ))}
-          </ol>
-        </div>
-        <ul className="am-eng-grid">
-          {engineering.map((e, i) => (
-            <li key={e.k} data-reveal data-delay={(i % 3) * 0.06}><span className="label">{String(i + 1).padStart(2, "0")}</span><strong>{e.k}</strong><span>{e.v}</span></li>
-          ))}
-        </ul>
-
-        <div className="ef-inside am-build">
-          <div>
-            <p className="label">The approach</p>
-            <ul className="am-approach">
-              {f.approach.map((a) => <li key={a.k} data-reveal><strong>{a.k}</strong><span>{a.v}</span></li>)}
-            </ul>
-            <pre className="pj-code gp-tree" data-file="monorepo" data-reveal><code>{`apps/
-  web/              `}<i>{`// Next.js: app/ routes only, features/*, server/*`}</i>{`
-packages/
-  shared/           `}<i>{`// types, zod schemas, pure business rules`}</i>{`
-  database/         `}<i>{`// client, PIN hashing, SQL, migrations, seed`}</i></code></pre>
-          </div>
-          <div>
-            <p className="label">What’s inside</p>
-            <ul className="ef-checks am-checks">
-              {f.features.map((x) => <li key={x}><span className="ef-box" aria-hidden="true" />{x}</li>)}
-            </ul>
-            <figure className="arch" data-reveal aria-labelledby="gp-arch">
-              <figcaption id="gp-arch" className="label">How it’s built</figcaption>
-              <ol className="arch-flow">
-                {f.architecture.map((a, i) => (
-                  <li key={a.layer} className={`arch-node c-${(["discover", "design", "build"] as const)[i % 3]}`}>
-                    <span className="label">{a.layer}</span>
-                    <strong>{a.tech}</strong>
-                    <span className="arch-role">{a.role}</span>
-                  </li>
-                ))}
-              </ol>
-              <p className="arch-rt"><span className="dot dot-live" aria-hidden="true" />{f.realtime}</p>
-            </figure>
-          </div>
-        </div>
       </section>
 
       {/* STATUS */}

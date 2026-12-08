@@ -33,7 +33,7 @@ export async function llmsTxt() {
   lines.push("");
   lines.push("## Profile");
   lines.push(`- [Portfolio home](${SITE_URL}/): who Hamza is, why hire him, stack, products, experience`);
-  lines.push(`- [About Hamza](${SITE_URL}/about/): his story, from curious student to engineer who judges what AI agents build`);
+  lines.push(`- [About Hamza](${SITE_URL}/about/): his story, from a student curious about how systems work to an engineer who builds them and judges what AI agents build`);
   projectPages.forEach((p) => lines.push(`- [${p.name}](${SITE_URL}${p.href}): ${p.kind}. ${p.line}`));
   lines.push(`- [Full profile as plain text](${SITE_URL}/llms-full.txt): everything on the site in one file`);
   const live = await listPosts({ publishedOnly: true });

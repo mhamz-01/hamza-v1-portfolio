@@ -35,7 +35,7 @@ export default function ScrollFX() {
           gsap.set(".hero [data-hero-in]", { opacity: 0 });
           let shown = false;
           const go = () => { if (shown) return; shown = true; window.clearTimeout(failsafe); showCopy(); };
-          const failsafe = window.setTimeout(go, 7000);
+          const failsafe = window.setTimeout(go, 9000);
           window.addEventListener("name:written", () => window.setTimeout(go, 250), { once: true });
         } else {
           gsap.fromTo(".hero-name .line", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1.1, stagger: 0.12, ease: "power3.out", delay: 0.15 });

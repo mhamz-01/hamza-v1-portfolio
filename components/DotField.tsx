@@ -208,6 +208,7 @@ const vertex = /* glsl */ `
   attribute vec3 aStart;
   attribute float aDelay;
   uniform float uWrite;
+  uniform float uOrbit;
   uniform float uBurst;
   uniform float uCalm;
   uniform float uMix;
@@ -233,10 +234,14 @@ const vertex = /* glsl */ `
     // leaving the name: dots burst outward before settling into the next formation
     p += normalize(aStart + 1e-4) * sw * uBurst * 3.0;
 
-    // writing the name: each dot flies in from the scattered cloud, left to right
+    // loader: before the name is ready every dot circles in one small ring;
+    // writing the name: each dot leaves the ring and flies to its place, left to right
+    float oa = aPhase + uTime * 2.2;
+    float orad = uOrbit * (1.0 + 0.22 * fract(sin(aPhase * 91.7) * 437.5));
+    vec3 ring = vec3(cos(oa) * orad, sin(oa) * orad, sin(aPhase * 3.0) * 0.18);
     float wl = clamp((uWrite - aDelay * 0.65) / 0.35, 0.0, 1.0);
     wl = wl * wl * (3.0 - 2.0 * wl);
-    p = mix(aStart, p, wl);
+    p = mix(ring, p, wl);
     p.y += wl * (1.0 - wl) * sin(aPhase) * 1.2;
 
     // idle drift (held still while the name is readable)
@@ -388,6 +393,7 @@ export default function DotField() {
         uTint: { value: tint },
         uTintAmt: { value: 0 },
         uWrite: { value: 1 },
+        uOrbit: { value: isMobile ? 0.85 : 1.15 },
         uBurst: { value: 0 },
         uCalm: { value: 0 },
       },
@@ -500,7 +506,7 @@ export default function DotField() {
     let alive = true;
     // tells the hero its name is on screen, so the supporting copy can arrive (once)
     let nameAnnounced = false;
-    const announceName = () => { if (!nameAnnounced) { nameAnnounced = true; window.dispatchEvent(new Event("name:written")); } };
+    const announceName = () => { if (!nameAnnounced) { nameAnnounced = true; root.classList.add("name-done"); window.dispatchEvent(new Event("name:written")); } };
     const applyName = (replay: boolean) => {
       if (!h1 || !alive) return;
       const built = buildName(h1, camera);
@@ -524,7 +530,11 @@ export default function DotField() {
     };
     if (h1) {
       if (!reduce && !intro.active) mat.uniforms.uWrite.value = 0; // hold the dots scattered until the font is in
-      document.fonts.ready.then(() => applyName(true)).catch(() => { mat.uniforms.uWrite.value = 1; root.classList.remove("dotname-plan"); announceName(); });
+      const pageLoaded = new Promise<void>((res) => {
+        if (document.readyState === "complete") res(); else window.addEventListener("load", () => res(), { once: true });
+      });
+      const minLoader = new Promise<void>((res) => window.setTimeout(res, reduce ? 0 : 1100));
+      Promise.all([document.fonts.ready, pageLoaded, minLoader]).then(() => applyName(true)).catch(() => { mat.uniforms.uWrite.value = 1; root.classList.remove("dotname-plan"); announceName(); });
     } else {
       root.classList.remove("dotname-plan");
       announceName();
@@ -586,7 +596,7 @@ export default function DotField() {
       // brightness + stage tint
       const sceneGoal = table[k] + (table[Math.min(k + 1, SCENES - 1)] - table[k]) * frac;
       // the name is the headline, so it stays bright even on mobile
-      const goal = intro.active ? (inIntro ? 1 : table[0]) : Math.max(sceneGoal, calm * 0.95);
+      const goal = intro.active ? (inIntro ? 1 : table[0]) : !nameReady && h1 && !reduce ? 0.9 : Math.max(sceneGoal, calm * 0.95);
       u.uOpacity.value += (goal - u.uOpacity.value) * (reduce ? 1 : 0.06);
       tint.lerp(stageColors[stageIdx], 0.1);
       u.uTintAmt.value += ((inIntro ? 0.75 : 0) - u.uTintAmt.value) * 0.06;
@@ -627,7 +637,7 @@ export default function DotField() {
       cancelAnimationFrame(raf);
       window.clearTimeout(resizeT);
       window.removeEventListener("resize", onNameResize);
-      root.classList.remove("dotname", "dotname-on", "dotname-plan");
+      root.classList.remove("dotname", "dotname-on", "dotname-plan", "name-done");
       unlock();
       skipBtn?.removeEventListener("click", skip);
       if (intro.active) clearIntroClasses(); // leaving mid-intro must never leave the page locked

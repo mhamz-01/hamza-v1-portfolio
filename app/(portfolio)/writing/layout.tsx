@@ -9,7 +9,7 @@ export default function WritingLayout({ children }: { children: React.ReactNode 
       <header className="topbar">
         <Link href="/" className="wordmark" aria-label={`${person.name}, home`}>HAMZA</Link>
         <nav aria-label="Primary" className="topnav">
-          <Link href="/#why">Why hire</Link>
+          <Link href="/about/#why">Why hire</Link>
           <Link href="/about/">About</Link>
           <Link href="/#work">Products</Link>
           <Link href="/writing/">Writing</Link>

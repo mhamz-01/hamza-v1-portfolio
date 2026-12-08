@@ -1,10 +1,9 @@
 import Link from "next/link";
 import DotField from "@/components/DotField";
+import HeroPlan from "@/components/HeroPlan";
 import ScrollFX from "@/components/ScrollFX";
 import RotatingWords from "@/components/RotatingWords";
-import ReasonVisual from "@/components/ReasonVisual";
 import ContactCTA from "@/components/ContactCTA";
-import SystemBuild from "@/components/SystemBuild";
 import LaptopMockup from "@/components/LaptopMockup";
 import PhoneMockup from "@/components/PhoneMockup";
 import StackIcon from "@/components/StackIcon";
@@ -16,7 +15,6 @@ import {
   projectHref,
   person,
   whyIntro,
-  whyHire,
   aboutTeaser,
   story,
   stack,
@@ -81,6 +79,7 @@ export default async function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(homeGraph()) }} />
+      <HeroPlan />
       <DotField />
       <ScrollFX />
 
@@ -129,9 +128,8 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* 01 WHY HIRE: process, the four reasons, and a pointer to the story, in one section */}
-        <section id="why" className="why" data-scene="1" aria-labelledby="why-title">
-          {/* the focused statement: words light up as it scrolls through */}
+        {/* 01 WHY HIRE: just the centred statement (words light up on scroll) and a quiet pointer to the full story */}
+        <section id="why" className="why why-lite" data-scene="1" aria-labelledby="why-title">
           <div className="wrap why-focus">
             <h2 id="why-title" className="label">01 / Why hire Hamza</h2>
             <div className="focus-text">
@@ -139,23 +137,9 @@ export default async function Home() {
                 <p key={i}><Words text={line} marks={whyIntro.highlights} /></p>
               ))}
             </div>
-          </div>
-
-          <div className="wrap">
-            {/* one system, built while you scroll: tailored, cost-efficient, doesn't break, matures.
-                The cards are the server render and the reduced-motion version. */}
-            <SystemBuild reasons={whyHire}>
-              <ul className="rcards">
-                {whyHire.map((r, i) => (
-                  <li key={r.k} className="rcard is-active" data-reveal data-delay={(i % 2) * 0.08} data-play>
-                    <div className="rcard-visual" aria-hidden="true"><ReasonVisual i={i} /></div>
-                    <span className="label c-signal">{r.k}</span>
-                    <h3>{r.title}</h3>
-                    <p>{r.body}</p>
-                  </li>
-                ))}
-              </ul>
-            </SystemBuild>
+            <Link href="/about/#why" className="why-more" data-umami-event="read-story" data-umami-event-from="home-why">
+              Read more about Hamza <span aria-hidden="true">→</span>
+            </Link>
           </div>
         </section>
         {/* 02 STACK */}

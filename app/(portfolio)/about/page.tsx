@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import StoryFX from "@/components/StoryFX";
 import ReasonVisual from "@/components/ReasonVisual";
-import { person, story, workflow, whyHire } from "@/content/site";
+import { person, story, workflow, whyHire, whyIntro } from "@/content/site";
 import "./about.css";
 
 export const metadata: Metadata = {
   title: "About",
-  description: `The story of ${person.name}: a software engineering student curious about the bigger picture, who keeps reading concepts so he can judge what AI agents build.`,
+  description: `The story of ${person.name}: a student curious about how systems work, who stepped in to build them and keeps reading concepts so he can judge what AI agents build.`,
   alternates: { canonical: "/about/" },
 };
 
@@ -17,7 +17,7 @@ export default function About() {
       <header className="topbar">
         <Link href="/" className="wordmark" aria-label={`${person.name}, home`}>HAMZA</Link>
         <nav aria-label="Primary" className="topnav">
-          <Link href="/#why">Why hire</Link>
+          <Link href="/about/#why">Why hire</Link>
           <Link href="/#work">Products</Link>
           <Link href="/#experience">Experience</Link>
           <Link href="/writing/">Writing</Link>
@@ -32,7 +32,7 @@ export default function About() {
           <Link className="back" href="/">← {person.name}</Link>
           <p className="label">About Hamza</p>
           <h1 id="story-title">The short story.</h1>
-          <p className="story-open-lede">From the basics of programming to judging what AI agents build.</p>
+          <p className="story-open-lede">From curious about how systems work, to building them, to judging what AI agents build.</p>
           <p className="story-cue label" aria-hidden="true">Scroll to read</p>
         </section>
 
@@ -50,11 +50,12 @@ export default function About() {
           </ol>
         </div>
 
-        {/* what it means for a client */}
-        <section className="wrap story-close" aria-labelledby="close-title">
+        {/* where the story lands: why hire him (moved here from the home page) */}
+        <section id="why" className="wrap story-close" aria-labelledby="close-title">
           <div data-story>
-            <p className="label c-signal">What that means for your product</p>
+            <p className="label c-signal">Why hire Hamza</p>
             <h2 id="close-title">Every step, from requirement to production.</h2>
+            <p className="story-why-lede">{whyIntro.lines[0]} {whyIntro.lines[2]}</p>
             <p className="story-flow">
               {workflow.map((s, i) => (
                 <span key={i}>{s.split(/[:,.]/)[0]}</span>

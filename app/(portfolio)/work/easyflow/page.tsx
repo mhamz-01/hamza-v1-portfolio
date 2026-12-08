@@ -102,19 +102,6 @@ const decisions = [
   },
 ];
 
-const middleware = `requireAuth (Clerk)
-  → attachUserAndWorkspaceId
-  → requirePermission("task:update")
-  → requireProjectAccess
-  → requireDocumentAccess("edit")`;
-
-const roadmap = [
-  "Meeting rooms inside chat, over WebRTC",
-  "AI meeting notes: summary, decisions and to-dos",
-  "An AI project assistant that only sees what you can see",
-  "Third-party integrations",
-];
-
 export default function EasyFlowPage() {
   return (
     <main id="main" className="pj ef-page">
@@ -133,7 +120,7 @@ export default function EasyFlowPage() {
           <div className="pj-actions">
             {p.url && <a className="btn btn-signal" href={p.url} rel="noopener">Visit {p.url.replace(/^https?:\/\//, "")} ↗</a>}
             <a className="btn" href="#ef-modules">Tour the modules</a>
-            <a className="btn" href="#ef-build">How it’s built</a>
+            
           </div>
           {p.credits?.map((c) => (
             <p key={c.name} className="label ef-lead-credit">{c.role}: <span>{c.name}</span></p>
@@ -178,33 +165,6 @@ export default function EasyFlowPage() {
         </div>
       </section>
 
-      {/* THE APPROACH: told as a board, because it's a project tool. Each ticket moves to Done as you scroll */}
-      <section className="wrap ef-approach" aria-labelledby="ef-approach-title">
-        <p className="label">The approach</p>
-        <h2 id="ef-approach-title" className="ef-h2">What EasyFlow does differently</h2>
-        <div className="ef-lanes">
-          <div className="ef-lane-heads" aria-hidden="true">
-            <span className="label">To do</span><span className="label">Doing</span><span className="label">Done</span>
-          </div>
-          <ol>
-            {f.approach.map((a, i) => (
-              <li key={a.k} className="ef-row">
-                <article className="ef-ticket" data-state="done">
-                  <div className="ef-card">
-                    <p className="ef-ticket-top label">
-                      <span>EF-{String(i + 1).padStart(2, "0")}</span>
-                      <span className="ef-status">Done</span>
-                    </p>
-                    <h3>{a.k}</h3>
-                    <p>{a.v}</p>
-                  </div>
-                </article>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
-
       {/* THE MODULES: one real screen each, a taste rather than a manual */}
       <section className="wrap ef-modules" id="ef-modules" aria-labelledby="ef-modules-title">
         <p className="label">The modules</p>
@@ -216,11 +176,9 @@ export default function EasyFlowPage() {
       {/* INSIDE + BUILT: a checklist that ticks itself, and the architecture with data moving through it */}
       <section className="wrap ef-inside" id="ef-build" aria-label="Features and architecture">
         <div>
-          <p className="label">What’s inside</p>
-          <h2 className="ef-h2 ef-h2-sm">One workspace, nothing extra</h2>
-          <ul className="ef-checks">
-            {f.features.map((x) => <li key={x}><span className="ef-box" aria-hidden="true" />{x}</li>)}
-          </ul>
+          <p className="label">Under the hood</p>
+          <h2 className="ef-h2 ef-h2-sm">Built to stay fast and permission-safe</h2>
+          <p className="ef-lead">Every request is authenticated and permission-checked before it reaches a handler, and realtime only adds speed; the database stays the source of truth.</p>
         </div>
         <figure className="arch" data-reveal aria-labelledby="ef-arch">
           <figcaption id="ef-arch" className="label">How it’s built</figcaption>
@@ -234,16 +192,15 @@ export default function EasyFlowPage() {
             ))}
           </ol>
           <p className="arch-rt"><span className="dot dot-live" aria-hidden="true" />{f.realtime}</p>
-          <pre className="pj-code ef-chain" data-file="Every request passes through"><code>{middleware}</code></pre>
         </figure>
       </section>
 
       {/* DECISIONS: the problems a serverless, permission-heavy app runs into, and the call made on each */}
       <section className="wrap ef-decisions" aria-labelledby="ef-decisions-title">
         <p className="label">Engineering decisions</p>
-        <h2 id="ef-decisions-title" className="ef-h2">The hard parts, and the call on each</h2>
+        <h2 id="ef-decisions-title" className="ef-h2">Two hard parts, and the call on each</h2>
         <ol className="ef-dec">
-          {decisions.map((d, i) => (
+          {[decisions[0], decisions[2]].map((d, i) => (
             <li key={d.k} data-reveal data-delay={i * 0.05}>
               <span className="label ef-dec-n">{String(i + 1).padStart(2, "0")}</span>
               <h3>{d.k}</h3>
@@ -268,10 +225,6 @@ export default function EasyFlowPage() {
             ))}
           </div>
         )}
-        <div className="ef-next" data-reveal data-delay={0.08}>
-          <p className="label">On the roadmap</p>
-          <ul>{roadmap.map((r) => <li key={r}><span className="sq" aria-hidden="true" />{r}</li>)}</ul>
-        </div>
       </section>
 
       {!isPlaceholder(p.outcome) && (

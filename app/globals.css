@@ -119,6 +119,10 @@ html.dotname-on .dotfield::after { opacity: 0; }
 .hero { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; position: relative; padding: 120px 0 80px; }
 /* name written in dots: the real <h1> stays for SEO / screen readers / selection, just invisible */
 html.dotname-plan .hero-name, html.dotname .hero-name { color: transparent; }
+/* landing: nothing but the dots (no nav, no copy) until the name is fully written (the title and line arrive after it) */
+html.dotname-plan:not(.name-done) .topbar,
+html.dotname-plan:not(.name-done) .rail { opacity: 0; pointer-events: none; }
+html.dotname-plan .hero [data-hero-in] { opacity: 0; }
 .hero-copy { max-width: 920px; }
 .hero-name { font-family: var(--font-display); font-weight: 800; font-size: clamp(52px, 9.4vw, 148px); line-height: 0.9; letter-spacing: -0.01em; text-transform: uppercase; margin: 18px 0 26px; font-variation-settings: "ROND" 100; animation: power-on 1.6s var(--ease) both; }
 .hero-name .line { display: block; }
@@ -757,3 +761,13 @@ a.post:hover .post-title { color: var(--signal); }
 }
 @media (max-width: 360px) { .bk-group ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .book, .book-panel { transition: none; } .bk-skel, .bk-check { animation: none; } }
+
+/* Home "Why hire": the centred statement plus a quiet link to the full story */
+.why-lite { padding: 80px 0 40px; }
+.why-more { margin-top: clamp(28px, 5vh, 48px); font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-2); text-decoration: none; border-bottom: 1px solid var(--hair-2); padding-bottom: 3px; transition: color .2s, border-color .2s; }
+.why-more:hover, .why-more:focus-visible { color: var(--text); border-color: var(--text-2); }
+.why-more span { display: inline-block; transition: transform .2s; }
+.why-more:hover span { transform: translateX(3px); }
+@media (max-width: 760px) { .why-lite { padding: 40px 0 24px; } }
+/* with the dot name, the hero fills the first screen on phones too, so nothing peeks in before the name */
+@media (max-width: 860px) { html.dotname-plan .hero, html.dotname .hero { min-height: 100svh; } }
