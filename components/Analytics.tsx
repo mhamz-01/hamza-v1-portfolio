@@ -3,7 +3,6 @@ import { umami } from "@/lib/analytics";
 
 /**
  * Loads the Umami script on every page (rendered once, in app/layout.tsx).
- * Renders nothing until NEXT_PUBLIC_UMAMI_WEBSITE_ID is set.
  *
  * - data-domains: only the live domain is counted (local dev and previews are ignored).
  * - data-do-not-track: visitors whose browser asks not to be tracked are skipped.
