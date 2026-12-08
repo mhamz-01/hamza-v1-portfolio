@@ -5,7 +5,7 @@ import type { ProposalContent } from "@/lib/proposals";
 
 type Props = {
   token: string; client: string; project: string; content: ProposalContent;
-  from: string; email: string; calendly: string;
+  from: string; email: string;
   /** false for your own previews: nothing is sent. */
   track: boolean; preview: boolean;
 };
@@ -18,7 +18,7 @@ const fmt = (iso: string) =>
  * as short as a summary and a price. What the reader does is sent to /api/proposal-track:
  * opened, each section seen, each button, and how long they stayed.
  */
-export default function ProposalView({ token, client, project, content: c, from, email, calendly, track, preview }: Props) {
+export default function ProposalView({ token, client, project, content: c, from, email, track, preview }: Props) {
   const [accepted, setAccepted] = useState(false);
   const visit = useRef("");
   const started = useRef(0);
@@ -65,7 +65,7 @@ export default function ProposalView({ token, client, project, content: c, from,
 
   const hasPrice = !!(c.price.amount || c.price.note || c.price.terms.length);
   const showAccept = c.buttons.accept;
-  const showCall = c.buttons.call && !!calendly;
+  const showCall = c.buttons.call;
   const showQuestion = c.buttons.question;
   const anyButton = showAccept || showCall || showQuestion;
   const subject = encodeURIComponent(`Proposal: ${project || "your project"}`);
@@ -151,7 +151,7 @@ export default function ProposalView({ token, client, project, content: c, from,
               <button type="button" className="btn btn-signal" onClick={() => { setAccepted(true); send("accept"); }}>Yes, let’s go ahead</button>
             )}
             {showCall && (
-              <a className="btn" href={calendly} target="_blank" rel="noopener noreferrer" onClick={() => send("call")}>Talk it through (30 min)</a>
+              <a className="btn" href="/#book" target="_blank" rel="noopener noreferrer" onClick={() => send("call")}>Talk it through (30 min)</a>
             )}
             {showQuestion && (
               <a className="btn" href={`mailto:${email}?subject=${subject}`} onClick={() => send("question")}>I have a question</a>

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import DotField from "@/components/DotField";
 import ScrollFX from "@/components/ScrollFX";
-import StreamLine from "@/components/StreamLine";
 import RotatingWords from "@/components/RotatingWords";
 import ReasonVisual from "@/components/ReasonVisual";
 import ContactCTA from "@/components/ContactCTA";
@@ -64,7 +63,6 @@ export default async function Home() {
   const featuredProducts = products.filter((p) => p.featured);
   const latestPosts = (await listPosts({ publishedOnly: true })).slice(0, 3);
   const email = isPlaceholder(person.email) ? null : person.email;
-  const calendly = !isPlaceholder(person.calendly) && /^https:\/\/calendly\.com\//.test(person.calendly) ? person.calendly : null;
 
   // each tool shown once (first area wins), real entries only
   const seenTools = new Set<string>();
@@ -114,24 +112,21 @@ export default async function Home() {
       </nav>
 
       <main id="main">
-        {/* 00 HERO */}
+        {/* 00 HERO: the name is written in dots first (three.js, components/DotField.tsx), then the title and what he does arrive. Everything else is below, on scroll. */}
         <section id="top" className="hero" data-scene="0" aria-labelledby="hero-title">
-          <div className="wrap">
-            <p className="label" data-hero-in>{person.jobTitle}{isPlaceholder(person.location) ? "" : ` / ${person.location}`}</p>
-            <h1 id="hero-title" className="hero-name">
-              <span className="line">Muhammad</span>
-              <span className="line">Hamza</span>
-            </h1>
-            <p className="hero-lede" data-hero-in>
-              <span className="hero-lede-lead">{person.taglineLead}</span>{" "}
-              <RotatingWords words={person.taglineRotate} colors={["c-discover", "c-design", "c-ship"]} />
-            </p>
-            <div className="hero-meta" data-hero-in>
-              <p className="pill"><span className="dot dot-live" aria-hidden="true" />{person.jobTitle} at {person.employer.name}</p>
-              <StreamLine lines={["understanding the requirement", "designing the system", "writing the code", "testing it", "deploying to production"]} />
+          <div className="wrap hero-grid">
+            <div className="hero-copy">
+              <p className="label" data-hero-in>{person.jobTitle} · {person.employer.name}</p>
+              <h1 id="hero-title" className="hero-name">
+                <span className="line">Muhammad</span>
+                <span className="line">Hamza</span>
+              </h1>
+              <p className="hero-lede" data-hero-in>
+                <span className="hero-lede-lead">{person.taglineLead}</span>{" "}
+                <RotatingWords words={person.taglineRotate} colors={["c-mono", "c-mono", "c-mono"]} />
+              </p>
             </div>
           </div>
-          <a href="#why" className="scroll-cue" data-hero-in>Scroll</a>
         </section>
 
         {/* 01 WHY HIRE: process, the four reasons, and a pointer to the story, in one section */}
@@ -335,7 +330,7 @@ export default async function Home() {
             <p className="label">07 / Contact</p>
             <h2 id="contact-title" className="cta-big">Let’s build<br />it.</h2>
             <p className="contact-lede">{isPlaceholder(person.availability) ? "Book a 30-minute call, or email Hamza directly. Whichever is easier for you." : person.availability}</p>
-            <ContactCTA calendly={calendly} email={email} name={person.shortName} />
+            <ContactCTA email={email} name={person.shortName} calendly={person.calendly} />
             {(!isPlaceholder(person.links.linkedin) || !isPlaceholder(person.links.github)) && (
               <p className="contact-elsewhere label">
                 Also on{" "}

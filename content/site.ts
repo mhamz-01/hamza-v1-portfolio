@@ -5,7 +5,7 @@
  * Placeholders are automatically left out of structured data and llms.txt.
  */
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://hamza-v1-portfolio.vercel.app").replace(/\/$/, ""); // NEXT_PUBLIC_SITE_URL overrides (e.g. a custom domain later)
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://hamza-01.space").replace(/\/$/, ""); // NEXT_PUBLIC_SITE_URL overrides (e.g. a custom domain later)
 
 export const isPlaceholder = (s?: string) => !s || /\[[^\]]*\]/.test(s);
 
@@ -16,7 +16,7 @@ export const person = {
   employer: { name: "DevBlock Studio", url: "" }, // TODO: add DevBlock Studio's URL
   location: "[City, Country]", // TODO
   email: "hamza226188@gmail.com",
-  /** Calendly event for the 30-minute intro call (embedded inline in the contact section). */
+  /** Your Calendly event. Bookings are made through Calendly's API (CALENDLY_TOKEN); this link is the fallback. */
   calendly: "https://calendly.com/hamza226188/30min",
   degree: "BS Software Engineering",
   tagline: "From requirement to production. Tailored. Cost-efficient. Built not to break.",

@@ -14,7 +14,7 @@ export const umami = {
    */
   websiteId: process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID || "b4c40b0d-ed8a-4053-a755-2c131569534c",
   /** Only count visits on these hostnames (comma-separated), so localhost and Vercel preview URLs stay out. */
-  domains: process.env.NEXT_PUBLIC_UMAMI_DOMAINS || "hamza-v1-portfolio.vercel.app",
+  domains: process.env.NEXT_PUBLIC_UMAMI_DOMAINS || "hamza-01.space",
   /**
    * "1" when the site runs on a server (Vercel): the script and its data go through
    * this site's own /stats/ path, which ad blockers mostly leave alone (see next.config.ts).
@@ -28,7 +28,9 @@ export const umami = {
 /** Every custom event the site sends, in one place (so the dashboard names stay consistent). */
 export type AnalyticsEvent =
   | "book-call-open" // the booking window opened (data: from)
-  | "booking-completed" // Calendly confirmed a booking
+  | "booking-day-picked" // a day was picked in the booking calendar
+  | "booking-slot-picked" // a time was picked
+  | "booking-completed" // a booking was made
   | "email-copied"; // the email address was copied
 
 type EventData = Record<string, string | number | boolean>;

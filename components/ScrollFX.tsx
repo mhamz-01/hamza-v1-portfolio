@@ -28,8 +28,19 @@ export default function ScrollFX() {
       const flyItems = ".hero .line, .hero [data-hero-in]:not(.scroll-cue)";
 
       const playClassic = () => {
-        gsap.fromTo(".hero-name .line", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1.1, stagger: 0.12, ease: "power3.out", delay: 0.15 });
-        gsap.fromTo(".hero [data-hero-in]", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.9, stagger: 0.1, ease: "power3.out", delay: 0.6 });
+        const dots = document.documentElement.classList.contains("dotname-plan");
+        const showCopy = () => gsap.fromTo(".hero [data-hero-in]", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.9, stagger: 0.14, ease: "power3.out" });
+        if (dots) {
+          // the name is written in dots first; the title and the line under it arrive once it is complete
+          gsap.set(".hero [data-hero-in]", { opacity: 0 });
+          let shown = false;
+          const go = () => { if (shown) return; shown = true; window.clearTimeout(failsafe); showCopy(); };
+          const failsafe = window.setTimeout(go, 7000);
+          window.addEventListener("name:written", () => window.setTimeout(go, 250), { once: true });
+        } else {
+          gsap.fromTo(".hero-name .line", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 1.1, stagger: 0.12, ease: "power3.out", delay: 0.15 });
+          gsap.delayedCall(0.6, showCopy);
+        }
       };
 
       // every hero piece starts at the centre of the screen and flies to its place

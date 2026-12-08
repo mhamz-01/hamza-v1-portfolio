@@ -29,7 +29,7 @@ export async function llmsTxt() {
   if (real(person.location)) lines.push(`- Location: ${person.location}`);
   if (real(person.availability)) lines.push(`- Availability: ${person.availability}`);
   if (real(person.email)) lines.push(`- Contact: ${person.email}`);
-  if (real(person.calendly)) lines.push(`- Book a 30-minute call: ${person.calendly}`);
+  lines.push(`- Book a 30-minute call: ${SITE_URL}/#book`);
   lines.push("");
   lines.push("## Profile");
   lines.push(`- [Portfolio home](${SITE_URL}/): who Hamza is, why hire him, stack, products, experience`);

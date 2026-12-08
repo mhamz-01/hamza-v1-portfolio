@@ -248,3 +248,4 @@
 @media (max-width: 600px) {
   .pr-two, .pr-pair { grid-template-columns: 1fr; }
 }
+

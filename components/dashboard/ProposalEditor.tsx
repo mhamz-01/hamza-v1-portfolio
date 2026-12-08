@@ -45,8 +45,8 @@ function Block({ title, hint, children }: { title: string; hint?: string; childr
   );
 }
 
-export default function ProposalEditor({ proposal, stats, siteUrl, hasCalendly }: {
-  proposal: Proposal; stats: Stats; siteUrl: string; hasCalendly: boolean;
+export default function ProposalEditor({ proposal, stats, siteUrl }: {
+  proposal: Proposal; stats: Stats; siteUrl: string;
 }) {
   const [client, setClient] = useState(proposal.client);
   const [project, setProject] = useState(proposal.project);
@@ -167,8 +167,8 @@ export default function ProposalEditor({ proposal, stats, siteUrl, hasCalendly }
           <Block title="Buttons at the end" hint="Each click is tracked. Pick what the reader can do.">
             <label className="pr-check"><input type="checkbox" checked={c.buttons.accept} onChange={(e) => patch({ buttons: { ...c.buttons, accept: e.target.checked } })} />
               <span><b>“Yes, let’s go ahead”</b><small>Tells you they want to start. Nothing is signed or charged.</small></span></label>
-            <label className="pr-check"><input type="checkbox" checked={c.buttons.call} disabled={!hasCalendly} onChange={(e) => patch({ buttons: { ...c.buttons, call: e.target.checked } })} />
-              <span><b>“Talk it through”</b><small>{hasCalendly ? "Opens your Calendly." : "Needs your Calendly link in content/site.ts."}</small></span></label>
+            <label className="pr-check"><input type="checkbox" checked={c.buttons.call} onChange={(e) => patch({ buttons: { ...c.buttons, call: e.target.checked } })} />
+              <span><b>“Talk it through”</b><small>Opens your booking calendar.</small></span></label>
             <label className="pr-check"><input type="checkbox" checked={c.buttons.question} onChange={(e) => patch({ buttons: { ...c.buttons, question: e.target.checked } })} />
               <span><b>“I have a question”</b><small>Opens an email to you.</small></span></label>
           </Block>

@@ -25,11 +25,10 @@ export default async function ProposalPage({ params }: { params: Promise<{ token
   const p = await getProposalByToken(token);
   const admin = !!(await getSession()); // you, signed in: you can preview even a switched-off proposal
   if (!p || (!p.active && !admin)) notFound();
-  const calendly = /^https:\/\/calendly\.com\//.test(person.calendly) ? person.calendly : "";
   return (
     <ProposalView
       token={token} client={p.client} project={p.project} content={p.content}
-      from={person.name} email={person.email} calendly={calendly}
+      from={person.name} email={person.email}
       track={!admin /* your own previews are never counted */}
       preview={admin && !p.active}
     />

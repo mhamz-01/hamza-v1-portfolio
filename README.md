@@ -48,7 +48,7 @@ browser ──► this site /stats/* (rewrite) ──► Umami app (Vercel) ─�
 /dashboard (server) ──► Umami API, signed in as a view-only user ──┘
 ```
 
-1. Your Umami (`https://umami-analytics-lerl.vercel.app`), its website ID and the counted domain (`hamza-v1-portfolio.vercel.app`) are the defaults in `lib/analytics.ts`. Override with `NEXT_PUBLIC_UMAMI_HOST` / `NEXT_PUBLIC_UMAMI_WEBSITE_ID` / `NEXT_PUBLIC_UMAMI_DOMAINS` if they change.
+1. Your Umami (`https://umami-analytics-lerl.vercel.app`), its website ID and the counted domain (`hamza-01.space`) are the defaults in `lib/analytics.ts`. Override with `NEXT_PUBLIC_UMAMI_HOST` / `NEXT_PUBLIC_UMAMI_WEBSITE_ID` / `NEXT_PUBLIC_UMAMI_DOMAINS` if they change.
 2. Got a custom domain later? Add it to `NEXT_PUBLIC_UMAMI_DOMAINS` (and set `NEXT_PUBLIC_SITE_URL`), or visits on it won't be counted.
 3. The script only loads in production builds, so `npm run dev` never counts as a visit.
 
@@ -67,6 +67,17 @@ Events you'll see in Umami → Events:
 | `email-write` | "Write an email" / "email instead" | `from`: contact, booking-window |
 | `calendar-new-tab` | the calendar is opened in a new tab | |
 | `read-story` | a link to /about/ from the home page | `from`: home-why, home-nav |
+
+## Bookings (our calendar on top of Calendly)
+
+"Book a call" opens our own calendar: the visitor picks a day and a time (in their own time zone), adds name, email and what it is about, and the booking is made **directly in your Calendly** through its API. Calendly then sends the invite and confirmation emails to both of you (no custom email domain needed), blocks the time in your calendar and handles reschedule / cancel. Your availability, call length, location (Meet/Zoom) and questions stay managed in Calendly.
+
+Setup (one time):
+1. Calendly → Integrations & apps → API & Webhooks → **Personal Access Token** → generate one.
+2. Add it as `CALENDLY_TOKEN` in Vercel (Settings → Environment Variables) and redeploy. Optional: `CALENDLY_EVENT_TYPE` (the event type URI) if you have several event types; by default the one in `content/site.ts` (`person.calendly`, "30min") is used.
+3. Keep that event type free (no payment) and its location set (e.g. Google Meet).
+
+If the token is missing or Calendly refuses a request, the calendar shows a button that opens your Calendly page with the chosen time, name and email already filled in, so nobody is stuck.
 
 ## Private proposals (/dashboard/proposals)
 

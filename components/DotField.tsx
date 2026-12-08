@@ -498,12 +498,16 @@ export default function DotField() {
     let nameReady = false;
     let writeStart = 0;
     let alive = true;
+    // tells the hero its name is on screen, so the supporting copy can arrive (once)
+    let nameAnnounced = false;
+    const announceName = () => { if (!nameAnnounced) { nameAnnounced = true; window.dispatchEvent(new Event("name:written")); } };
     const applyName = (replay: boolean) => {
       if (!h1 || !alive) return;
       const built = buildName(h1, camera);
       if (!built) { // keep the sphere and show the text name
         mat.uniforms.uWrite.value = 1;
         if (!nameReady) root.classList.remove("dotname-plan");
+        announceName();
         return;
       }
       formations[0].set(built.pos);
@@ -520,9 +524,10 @@ export default function DotField() {
     };
     if (h1) {
       if (!reduce && !intro.active) mat.uniforms.uWrite.value = 0; // hold the dots scattered until the font is in
-      document.fonts.ready.then(() => applyName(true)).catch(() => { mat.uniforms.uWrite.value = 1; root.classList.remove("dotname-plan"); });
+      document.fonts.ready.then(() => applyName(true)).catch(() => { mat.uniforms.uWrite.value = 1; root.classList.remove("dotname-plan"); announceName(); });
     } else {
       root.classList.remove("dotname-plan");
+      announceName();
     }
     let resizeT = 0;
     const onNameResize = () => {
@@ -572,6 +577,7 @@ export default function DotField() {
 
       // name: write it once, hold it still while readable, burst it apart on the way out
       if (nameReady && writeStart && !reduce && !intro.active) u.uWrite.value = clamp01((performance.now() - writeStart) / WRITE_MS);
+      if (nameReady && u.uWrite.value >= 1) announceName();
       const calm = nameReady && !intro.active ? 1 - clamp01(smooth * 2.5) : 0;
       u.uCalm.value = calm;
       u.uBurst.value = nameReady && k === 0 && !intro.active ? 1 : 0;
