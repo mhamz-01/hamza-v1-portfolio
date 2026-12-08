@@ -41,6 +41,12 @@ const nextConfig: NextConfig = {
           return [
             { source: "/dashboard", headers: dashboardHeaders },
             { source: "/dashboard/:path*", headers: dashboardHeaders },
+            // private proposals: never indexed, never cached by a CDN, no referrer leaks
+            { source: "/proposal/:path*", headers: [
+              { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+              { key: "Cache-Control", value: "private, no-store, max-age=0" },
+              { key: "Referrer-Policy", value: "no-referrer" },
+            ] },
           ];
         },
       }),

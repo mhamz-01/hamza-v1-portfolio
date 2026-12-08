@@ -8,6 +8,7 @@ import ContactCTA from "@/components/ContactCTA";
 import SystemBuild from "@/components/SystemBuild";
 import LaptopMockup from "@/components/LaptopMockup";
 import PhoneMockup from "@/components/PhoneMockup";
+import StackIcon from "@/components/StackIcon";
 import Deck from "@/components/Deck";
 import MobileNav from "@/components/MobileNav";
 import Faq from "@/components/Faq";
@@ -18,6 +19,7 @@ import {
   whyIntro,
   whyHire,
   aboutTeaser,
+  story,
   stack,
   products,
   libraries,
@@ -63,6 +65,20 @@ export default async function Home() {
   const latestPosts = (await listPosts({ publishedOnly: true })).slice(0, 3);
   const email = isPlaceholder(person.email) ? null : person.email;
   const calendly = !isPlaceholder(person.calendly) && /^https:\/\/calendly\.com\//.test(person.calendly) ? person.calendly : null;
+
+  // each tool shown once (first area wins), real entries only
+  const seenTools = new Set<string>();
+  const stackRows = stack
+    .map((g) => ({
+      group: g.group,
+      items: g.items.filter((it) => {
+        if (isPlaceholder(it) || seenTools.has(it)) return false;
+        seenTools.add(it);
+        return true;
+      }),
+    }))
+    .filter((g) => g.items.length);
+  const stackTools = stackRows.flatMap((g) => g.items);
 
   return (
     <>
@@ -145,18 +161,6 @@ export default async function Home() {
                 ))}
               </ul>
             </SystemBuild>
-
-            {/* next: read about Hamza */}
-            <Link href="/about/" className="about-cta" data-reveal data-umami-event="read-story" data-umami-event-from="home-why">
-              <span className="about-cta-text">
-                <span className="label c-signal">About Hamza · the short story</span>
-                <span className="about-cta-title">{aboutTeaser.title}</span>
-                <span className="about-cta-body">{aboutTeaser.body}</span>
-              </span>
-              <span className="about-cta-go">
-                Read his story <span className="cta-arrow" aria-hidden="true">→</span>
-              </span>
-            </Link>
           </div>
         </section>
         {/* 02 STACK */}
@@ -168,21 +172,20 @@ export default async function Home() {
           <div className="marquee" aria-hidden="true">
             {[0, 1].map((r) => (
               <div className="marquee-row" key={r}>
-                {[...stack, ...stack].map((g, i) =>
-                  g.items.filter((it) => !isPlaceholder(it)).map((it) => (
-                    <span key={`${r}-${i}-${it}`} className={r ? "outline" : ""}>{it}</span>
-                  ))
-                )}
+                {[...stackTools, ...stackTools].map((it, i) => (
+                  <span key={`${r}-${i}`} className={r ? "outline" : ""}><StackIcon name={it} />{it}</span>
+                ))}
               </div>
             ))}
           </div>
           <div className="wrap">
+            {/* tools grouped by area, each with its mark (placeholders and repeats left out) */}
             <dl className="stack-grid">
-              {stack.map((g, i) => (
+              {stackRows.map((g, i) => (
                 <div key={g.group} className="stack-group" data-reveal data-delay={i * 0.05}>
                   <dt className="label">{g.group}</dt>
                   {g.items.map((it) => (
-                    <dd key={it} className={isPlaceholder(it) ? "placeholder" : ""}>{it}</dd>
+                    <dd key={it}><StackIcon name={it} />{it}</dd>
                   ))}
                 </div>
               ))}
@@ -284,6 +287,23 @@ export default async function Home() {
               ))}
             </ol>
             </div>
+
+            {/* About Hamza: the short story, with the chapters as a path */}
+            <Link href="/about/" className="about-cta" data-reveal data-umami-event="read-story" data-umami-event-from="home-experience">
+              <span className="about-cta-text">
+                <span className="label c-signal">About Hamza · the short story</span>
+                <span className="about-cta-title">{aboutTeaser.title}</span>
+                <span className="about-cta-body">{aboutTeaser.body}</span>
+                <span className="about-cta-path" aria-hidden="true">
+                  {story.map((c) => (
+                    <span key={c.k} className="about-cta-step"><b>{c.k}</b>{c.tag}</span>
+                  ))}
+                </span>
+              </span>
+              <span className="about-cta-go">
+                Read his story <span className="cta-arrow" aria-hidden="true">→</span>
+              </span>
+            </Link>
           </div>
         </section>
 

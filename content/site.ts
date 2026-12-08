@@ -149,14 +149,14 @@ export const story = [
 
 /** Tech stack. Items in [brackets] are guesses: confirm or remove. */
 export const stack: { group: string; items: string[] }[] = [
-  { group: "Languages", items: ["TypeScript", "JavaScript", "Python"] },
+  { group: "Languages", items: ["TypeScript", "JavaScript", "Python", "Java"] },
   { group: "Frontend", items: ["React", "Next.js", "Tailwind CSS", "shadcn/ui"] },
   { group: "Mobile", items: ["React Native", "[Expo?]"] },
   { group: "Backend", items: ["Node.js", "Express", "Python", "[FastAPI / Django?]", "REST APIs"] },
   { group: "Data", items: ["PostgreSQL", "Supabase"] },
-  { group: "Cloud", items: ["AWS", "[Which AWS services? e.g. EC2, S3, Lambda]"] },
+  { group: "Cloud", items: ["AWS Lambda"] },
   { group: "AI", items: ["Agentic AI", "[LLM APIs?]", "AI coding tools"] },
-  { group: "Ship", items: ["Git / GitHub", "[Vercel / Docker?]", "[CI/CD?]"] },
+  { group: "Ship", items: ["Git / GitHub", "Vercel", "Railway", "[CI/CD?]"] },
 ];
 
 export type Phase = "discover" | "design" | "build" | "ship";

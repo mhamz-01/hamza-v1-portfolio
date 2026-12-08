@@ -68,6 +68,10 @@ Events you'll see in Umami → Events:
 | `calendar-new-tab` | the calendar is opened in a new tab | |
 | `read-story` | a link to /about/ from the home page | `from`: home-why, home-nav |
 
+## Private proposals (/dashboard/proposals)
+
+Make a proposal in the dashboard (every section is optional; empty ones are hidden), copy its private link (`/proposal/<long random token>/`) and send it to one person. The page is noindex, outside the public site's analytics, and the link can be switched off or replaced at any time. Each proposal has its own tracking in the dashboard: opened, last seen, how far they read, time spent, and which buttons they clicked. Stored in Neon (`proposals`, `proposal_events`, created on first use). Your own signed-in previews, bots and link previews aren't counted.
+
 ## Dashboard (private, /dashboard)
 
 Your own analytics page: visitors, page views, visit → booked-call funnel, top pages, sources, countries, devices, events. It reads from Umami's API and needs a server host (Vercel); the static export leaves it out.
