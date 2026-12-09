@@ -5,7 +5,7 @@
  * Placeholders are automatically left out of structured data and llms.txt.
  */
 
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://hamza-01.space").replace(/\/$/, ""); // NEXT_PUBLIC_SITE_URL overrides (e.g. a custom domain later)
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.hamza-01.space").replace(/\/$/, ""); // NEXT_PUBLIC_SITE_URL overrides (e.g. a custom domain later)
 
 export const isPlaceholder = (s?: string) => !s || /\[[^\]]*\]/.test(s);
 

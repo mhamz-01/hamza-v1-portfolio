@@ -14,7 +14,7 @@ export const umami = {
    */
   websiteId: process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID || "b4c40b0d-ed8a-4053-a755-2c131569534c",
   /** Only count visits on these hostnames (comma-separated), so localhost and Vercel preview URLs stay out. */
-  domains: process.env.NEXT_PUBLIC_UMAMI_DOMAINS || "hamza-01.space",
+  domains: process.env.NEXT_PUBLIC_UMAMI_DOMAINS || "hamza-01.space,www.hamza-01.space",
   /**
    * "1" when the site runs on a server (Vercel): the script and its data go through
    * this site's own /stats/ path, which ad blockers mostly leave alone (see next.config.ts).
