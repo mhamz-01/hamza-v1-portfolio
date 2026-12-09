@@ -6,6 +6,13 @@
  * attribute data-umami-event="name" is enough: Umami counts the click itself.
  */
 
+/** Each hostname plus its www / bare twin, so a www redirect never stops visits being counted. */
+function withWww(list: string): string {
+  const hosts = list.split(",").map((h) => h.trim().toLowerCase()).filter(Boolean);
+  const all = hosts.flatMap((h) => [h, h.startsWith("www.") ? h.slice(4) : `www.${h}`]);
+  return [...new Set(all)].join(",");
+}
+
 export const umami = {
   /**
    * From your self-hosted Umami: Settings → Websites → Edit → Website ID.
@@ -14,7 +21,7 @@ export const umami = {
    */
   websiteId: process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID || "35ea1915-1fa7-4bbe-89e1-4a3cb4fd445c",
   /** Only count visits on these hostnames (comma-separated), so localhost and Vercel preview URLs stay out. */
-  domains: process.env.NEXT_PUBLIC_UMAMI_DOMAINS || "hamza-01.space,www.hamza-01.space",
+  domains: withWww(process.env.NEXT_PUBLIC_UMAMI_DOMAINS || "hamza-01.space"),
   /**
    * "1" when the site runs on a server (Vercel): the script and its data go through
    * this site's own /stats/ path, which ad blockers mostly leave alone (see next.config.ts).
