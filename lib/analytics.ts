@@ -12,7 +12,7 @@ export const umami = {
    * Not a secret (it's visible in every page's source), so it can live here;
    * NEXT_PUBLIC_UMAMI_WEBSITE_ID overrides it if set.
    */
-  websiteId: process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID || "b4c40b0d-ed8a-4053-a755-2c131569534c",
+  websiteId: process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID || "35ea1915-1fa7-4bbe-89e1-4a3cb4fd445c",
   /** Only count visits on these hostnames (comma-separated), so localhost and Vercel preview URLs stay out. */
   domains: process.env.NEXT_PUBLIC_UMAMI_DOMAINS || "hamza-01.space,www.hamza-01.space",
   /**
