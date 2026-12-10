@@ -61,7 +61,7 @@ Events you'll see in Umami → Events:
 | Event | When | Extra data |
 |---|---|---|
 | `book-call-open` | the booking window opens | `from`: contact, topbar, other-page |
-| `booking-completed` | Calendly confirms a booking | |
+| `booking-handoff` | the visitor is sent to Calendly to confirm (not proof of a booking) | |
 | `book-call-click` | a Book a call link on another page | `from`: about-topbar, about-end, project-topbar, project-end, writing-topbar, post-end |
 | `email-copied` | the email address is copied | |
 | `email-write` | "Write an email" / "email instead" | `from`: contact, booking-window |
@@ -70,14 +70,14 @@ Events you'll see in Umami → Events:
 
 ## Bookings (our calendar on top of Calendly)
 
-"Book a call" opens our own calendar: the visitor picks a day and a time (in their own time zone), adds name, email and what it is about, and the booking is made **directly in your Calendly** through its API. Calendly then sends the invite and confirmation emails to both of you (no custom email domain needed), blocks the time in your calendar and handles reschedule / cancel. Your availability, call length, location (Meet/Zoom) and questions stay managed in Calendly.
+"Book a call" opens our own calendar: the visitor picks a day and a time (in their own time zone), adds name, email and what it is about, then **confirms on your Calendly page**, opened in a new tab with everything filled in. The site only reads your free times through Calendly's API, so the API's booking limit doesn't apply. Calendly sends the invite and confirmation emails, and your availability, call length, location and questions stay managed there. Actual bookings are counted in Calendly, not in the dashboard.
 
 Setup (one time):
 1. Calendly → Integrations & apps → API & Webhooks → **Personal Access Token** → generate one.
 2. Add it as `CALENDLY_TOKEN` in Vercel (Settings → Environment Variables) and redeploy. Optional: `CALENDLY_EVENT_TYPE` (the event type URI) if you have several event types; by default the one in `content/site.ts` (`person.calendly`, "30min") is used.
-3. Keep that event type free (no payment) and its location set (e.g. Google Meet).
+3. Set that event type's location (e.g. Google Meet).
 
-If the token is missing or Calendly refuses a request, the calendar shows a button that opens your Calendly page with the chosen time, name and email already filled in, so nobody is stuck.
+If the token is missing or Calendly refuses a request, the window shows a button that opens your Calendly page instead.
 
 ## Private proposals (/dashboard/proposals)
 

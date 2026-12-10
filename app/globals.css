@@ -704,8 +704,6 @@ a.post:hover .post-title { color: var(--signal); }
 .bk-field i { color: var(--text-3); font-style: normal; }
 .bk-field input, .bk-field textarea { width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--hair-2); background: var(--surface-0); color: var(--text); font: 16px/1.4 var(--font-sans); resize: vertical; }
 .bk-field input:focus, .bk-field textarea:focus { outline: none; border-color: var(--signal); }
-.bk-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
-.bk-error { margin: 0; padding: 12px 14px; border-radius: 12px; color: #fca5a5; border: 1px solid color-mix(in srgb, #f87171 45%, transparent); background: color-mix(in srgb, #f87171 8%, transparent); font-size: 14px; line-height: 1.45; }
 .bk-wide { width: 100%; justify-content: center; text-align: center; min-height: 50px; font-size: 16px; }
 .bk-wide:disabled { opacity: 0.6; }
 .bk-submit-bar { display: grid; gap: 10px; }

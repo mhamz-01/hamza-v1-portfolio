@@ -37,7 +37,7 @@ export type AnalyticsEvent =
   | "book-call-open" // the booking window opened (data: from)
   | "booking-day-picked" // a day was picked in the booking calendar
   | "booking-slot-picked" // a time was picked
-  | "booking-completed" // a booking was made
+  | "booking-handoff" // the visitor was sent to Calendly to confirm
   | "email-copied"; // the email address was copied
 
 type EventData = Record<string, string | number | boolean>;

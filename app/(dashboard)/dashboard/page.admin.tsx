@@ -119,7 +119,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const funnel = s ? [
     { label: "Visitors", value: s.visitors },
     { label: "Opened booking", value: count("book-call-open") },
-    { label: "Booked a call", value: count("booking-completed") },
+    { label: "Sent to Calendly", value: count("booking-handoff") },
   ] : null;
 
   return (

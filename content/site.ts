@@ -16,7 +16,7 @@ export const person = {
   employer: { name: "DevBlock Studio", url: "" }, // TODO: add DevBlock Studio's URL
   location: "[City, Country]", // TODO
   email: "hamza226188@gmail.com",
-  /** Your Calendly event. Bookings are made through Calendly's API (CALENDLY_TOKEN); this link is the fallback. */
+  /** Your Calendly event. Visitors confirm their booking on this page; CALENDLY_TOKEN only reads the free times. */
   calendly: "https://calendly.com/hamza226188/30min",
   degree: "BS Software Engineering",
   tagline: "From requirement to production. Tailored. Cost-efficient. Built not to break.",

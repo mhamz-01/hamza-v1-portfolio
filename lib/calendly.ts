@@ -1,7 +1,7 @@
 /**
- * Calendly's API, server side: the free times of your event, and booking one.
+ * Calendly's API, server side: the free times of your event. Booking happens on Calendly's own page.
  * Needs CALENDLY_TOKEN (a Personal Access Token). SERVER ONLY: the token never reaches the browser.
- * Docs: developer.calendly.com (Scheduling API: POST /invitees, GET /event_type_available_times).
+ * Docs: developer.calendly.com (GET /event_types, GET /event_type_available_times).
  */
 if (typeof window !== "undefined") throw new Error("lib/calendly is server-only");
 
@@ -20,8 +20,7 @@ async function call(path: string, init?: RequestInit): Promise<{ status: number;
   return { status: r.status, json: (await r.json().catch(() => ({}))) as Json };
 }
 
-type Question = { name: string; type: string; position: number; enabled: boolean; required: boolean; answer_choices?: string[] };
-type EventType = { uri: string; duration: number; kind: string; scheduling_url: string; locations: { kind: string }[] | null; custom_questions: Question[]; is_paid: boolean };
+type EventType = { uri: string; duration: number; kind: string; scheduling_url: string; is_paid: boolean };
 
 /** Your user URI, read from the token itself (a Personal Access Token carries your user id), so the users:read scope isn't needed. */
 function userUri() {
@@ -71,55 +70,4 @@ export async function availableTimes(link: string) {
     .filter((t) => t.status === "available").map((t) => Date.parse(t.start_time)).filter(Number.isFinite).sort((a, b) => a - b);
   slotCache = { at: Date.now(), key: et.uri, slots };
   return { minutes: et.duration, slots };
-}
-
-export type BookResult =
-  | { ok: true; end: number; minutes: number; rescheduleUrl: string; cancelUrl: string }
-  | { ok: false; reason: "taken" | "limited" | "refused" };
-
-/** Books the time in Calendly as `name`/`email`. Calendly then sends the invite and confirmation emails. */
-export async function bookSlot(link: string, i: { start: number; name: string; email: string; message: string; tz: string }): Promise<BookResult> {
-  const et = await eventType(link);
-  if (et.is_paid) return { ok: false, reason: "refused" }; // the API can't book paid events
-
-  // fill the event's own questions: our message goes into the first free-text one, other required ones get a neutral answer
-  const qs = (et.custom_questions ?? []).filter((q) => q.enabled).sort((a, b) => a.position - b.position);
-  let used = false;
-  const qa: { question: string; answer: string; position: number }[] = [];
-  for (const q of qs) {
-    const text = q.type === "string" || q.type === "text";
-    if (text && !used && i.message) { qa.push({ question: q.name, answer: i.message, position: q.position }); used = true; }
-    else if (q.required) {
-      if (q.type === "single_select" || q.type === "multi_select") { if (q.answer_choices?.[0]) qa.push({ question: q.name, answer: q.answer_choices[0], position: q.position }); }
-      else if (q.type === "phone_number") return { ok: false, reason: "refused" }; // can't invent a number
-      else qa.push({ question: q.name, answer: "-", position: q.position });
-    }
-  }
-
-  // video/phone locations must match the event; free-text ones (address, "ask invitee") are left to Calendly
-  const kind = et.locations?.[0]?.kind;
-  const withLocation = kind && /_conference$|^inbound_call$/.test(kind);
-
-  const r = await call("/invitees", {
-    method: "POST",
-    body: JSON.stringify({
-      event_type: et.uri,
-      start_time: new Date(i.start).toISOString(),
-      invitee: { name: i.name, email: i.email, timezone: i.tz || "UTC" },
-      ...(withLocation ? { location: { kind } } : {}),
-      ...(qa.length ? { questions_and_answers: qa } : {}),
-    }),
-  });
-  if (r.status === 201) {
-    slotCache = null; // that time is gone now
-    const inv = (r.json.resource ?? {}) as { reschedule_url?: string; cancel_url?: string };
-    return { ok: true, end: i.start + et.duration * 60_000, minutes: et.duration, rescheduleUrl: inv.reschedule_url ?? "", cancelUrl: inv.cancel_url ?? "" };
-  }
-  slotCache = null; // times may have changed
-  // Calendly's free plan allows only a few API bookings a day: 429 means "use the Calendly page instead"
-  if (r.status === 429) return { ok: false, reason: "limited" };
-  const msg = JSON.stringify(r.json).toLowerCase();
-  console.error("[calendly] booking refused", r.status, JSON.stringify(r.json).slice(0, 400)); // visible in the host's logs
-  const taken = r.status === 409 || (r.status === 400 && /unavailable|no longer|already|taken|not available|booked/.test(msg));
-  return { ok: false, reason: taken ? "taken" : "refused" };
 }

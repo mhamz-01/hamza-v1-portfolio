@@ -2,10 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
-import { buildIcs, googleCalendarUrl } from "@/lib/booking-time";
 
 type Props = { name: string; email: string | null; calendly: string; active: boolean; onClose: () => void };
-type Done = { start: number; end: number; minutes: number; rescheduleUrl: string; cancelUrl: string };
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const key = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
@@ -27,9 +25,9 @@ const ICON = {
 };
 
 /**
- * The booking screen: pick a day, pick a time, add your details, done. Times are shown in the
+ * The booking screen: pick a day, pick a time, add your details, then confirm on Calendly. Times are shown in the
  * visitor's own time zone. Free times come from /api/booking/slots (read live from Calendly) and
- * the booking is made through /api/booking. Layout: a side panel saying what the call is, and the steps on the right.
+ * the booking itself is made on Calendly's page, opened with everything filled in. Layout: a side panel saying what the call is, and the steps on the right.
  */
 export default function BookingPanel({ name, email, calendly, active, onClose }: Props) {
   const [state, setState] = useState<"loading" | "ready" | "error">("loading");
@@ -38,11 +36,8 @@ export default function BookingPanel({ name, email, calendly, active, onClose }:
   const [day, setDay] = useState<string | null>(null);
   const [month, setMonth] = useState<Date>(() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1); });
   const [slot, setSlot] = useState<number | null>(null);
-  const [form, setForm] = useState({ name: "", email: "", message: "", website: "" });
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [failed, setFailed] = useState(false); // booking through the API was refused: offer Calendly with everything prefilled
-  const [done, setDone] = useState<Done | null>(null);
+  const [form, setForm] = useState({ name: "", email: "", message: "" });
+  const [sent, setSent] = useState(false); // Calendly was opened for the visitor to confirm
   const mainRef = useRef<HTMLDivElement>(null);
   const timesRef = useRef<HTMLDivElement>(null);
 
@@ -62,11 +57,11 @@ export default function BookingPanel({ name, email, calendly, active, onClose }:
     } catch { setState("error"); }
   }, []);
 
-  // load when the panel first opens (and again after a "slot taken" message)
+  // load when the panel first opens
   useEffect(() => { if (active && state === "loading") load(); }, [active, state, load]);
 
   // each new step starts at the top
-  useEffect(() => { mainRef.current?.scrollTo({ top: 0 }); }, [slot, done, state]);
+  useEffect(() => { mainRef.current?.scrollTo({ top: 0 }); }, [slot, sent, state]);
 
   // slots grouped by the visitor's local date
   const byDay = useMemo(() => {
@@ -96,25 +91,6 @@ export default function BookingPanel({ name, email, calendly, active, onClose }:
   };
   const pickSlot = (t: number) => { setSlot(t); track("booking-slot-picked"); };
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (slot === null || busy) return;
-    setBusy(true); setError(""); setFailed(false);
-    try {
-      const r = await fetch("/api/booking", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ start: slot, name: form.name, email: form.email, message: form.message, website: form.website, tz }),
-      });
-      const j = (await r.json().catch(() => ({}))) as { ok?: boolean; error?: string; booking?: Done };
-      if (r.ok && j.ok && j.booking) { setDone(j.booking); track("booking-completed"); return; }
-      setError(j.error || "Couldn’t book. Please try again.");
-      if (r.status === 409) { setSlot(null); setState("loading"); } // someone took it: show fresh times
-      else if (r.status >= 500) setFailed(true);
-    } catch {
-      setError("No connection. Please try again."); setFailed(true);
-    } finally { setBusy(false); }
-  }
-
   // the same Calendly event, opened on the chosen time with name and email already filled in
   const calendlyUrl = (ms: number | null) => {
     if (!calendly) return "";
@@ -127,42 +103,28 @@ export default function BookingPanel({ name, email, calendly, active, onClose }:
   };
   const mailto = email ? `mailto:${email}?subject=${encodeURIComponent(`Call with ${name}`)}` : undefined;
 
-  const step = done ? 3 : slot !== null ? 2 : 1;
-  const chosen = done ? done.start : slot;
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (slot === null) return;
+    window.open(calendlyUrl(slot), "_blank", "noopener,noreferrer");
+    setSent(true); track("booking-handoff");
+  }
+
+  const step = sent ? 3 : slot !== null ? 2 : 1;
 
   /* ---------- the right-hand content ---------- */
   let content: React.ReactNode;
 
-  if (done) {
-    const ev = { start: done.start, end: done.end, title: `Call with ${name}`, description: form.message || "Intro call", location: "" };
-    const download = () => {
-      const url = URL.createObjectURL(new Blob([buildIcs({ ...ev, uid: String(done.start) })], { type: "text/calendar" }));
-      const a = Object.assign(document.createElement("a"), { href: url, download: "call.ics" });
-      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-    };
+  if (sent && slot !== null) {
     content = (
       <div className="bk-center bk-done" role="status">
-        <span className="bk-check" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
-        <h3 className="bk-h">You’re booked.</h3>
-        <div className="bk-when">
-          <b>{dayLong(done.start)}</b>
-          <span>{timeLabel(done.start)} – {timeLabel(done.end)} · {done.minutes} min</span>
-          <small>{tzShort}</small>
-        </div>
-        <p className="bk-p">Calendly has emailed the invite to <b>{form.email}</b>, with the video link.</p>
+        <h3 className="bk-h">One last step on Calendly.</h3>
+        <p className="bk-p">Your time and details are filled in on the Calendly tab. <b>You’re booked once you confirm there.</b></p>
         <div className="bk-actions">
-          <a className="btn" href={googleCalendarUrl(ev)} target="_blank" rel="noopener noreferrer">Add to Google Calendar</a>
-          <button type="button" className="btn" onClick={download}>Download .ics</button>
-          <button type="button" className="btn btn-signal" onClick={onClose}>Done</button>
+          <a className="btn btn-signal" href={calendlyUrl(slot)} target="_blank" rel="noopener noreferrer">Open Calendly again ↗</a>
+          <button type="button" className="btn" onClick={() => setSent(false)}>← Back</button>
+          <button type="button" className="btn" onClick={onClose}>Close</button>
         </div>
-        {(done.rescheduleUrl || done.cancelUrl) && (
-          <p className="bk-fine">
-            Need to change it?{" "}
-            {done.rescheduleUrl && <a href={done.rescheduleUrl} target="_blank" rel="noopener noreferrer">Reschedule</a>}
-            {done.rescheduleUrl && done.cancelUrl && " · "}
-            {done.cancelUrl && <a href={done.cancelUrl} target="_blank" rel="noopener noreferrer">Cancel</a>}
-          </p>
-        )}
       </div>
     );
   } else if (state === "loading") {
@@ -182,7 +144,7 @@ export default function BookingPanel({ name, email, calendly, active, onClose }:
   } else if (slot !== null) {
     content = (
       <form className="bk-form" onSubmit={submit}>
-        <button type="button" className="bk-back" onClick={() => { setSlot(null); setError(""); setFailed(false); }}>← Change time</button>
+        <button type="button" className="bk-back" onClick={() => setSlot(null)}>← Change time</button>
         <h3 className="bk-h">Almost done</h3>
         <label className="bk-field"><span>Your name</span>
           <input required minLength={2} maxLength={120} autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
@@ -190,14 +152,8 @@ export default function BookingPanel({ name, email, calendly, active, onClose }:
           <input required type="email" maxLength={200} autoComplete="email" inputMode="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></label>
         <label className="bk-field"><span>What would you like to talk about? <i>(optional)</i></span>
           <textarea rows={4} maxLength={1500} placeholder="A line or two about your project helps me prepare." value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} /></label>
-        {/* honeypot: people never see it, bots fill it */}
-        <input className="bk-hp" tabIndex={-1} autoComplete="off" aria-hidden="true" name="website" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} />
-        {error && <p className="bk-error" role="alert">{error}</p>}
-        {failed && calendly && (
-          <a className="btn bk-wide" href={calendlyUrl(slot)} target="_blank" rel="noopener noreferrer">Finish on Calendly, details filled in ↗</a>
-        )}
         <div className="bk-submit-bar">
-          <button type="submit" className="btn btn-signal bk-wide" disabled={busy}>{busy ? "Booking…" : "Confirm booking"}</button>
+          <button type="submit" className="btn btn-signal bk-wide">Continue to Calendly ↗</button>
           <p className="bk-fine">Your details are used only to arrange this call.</p>
         </div>
       </form>
@@ -258,7 +214,7 @@ export default function BookingPanel({ name, email, calendly, active, onClose }:
     );
   }
 
-  const stepNames = ["Date & time", "Your details", "Confirmed"];
+  const stepNames = ["Date & time", "Your details", "Confirm"];
 
   return (
     <div className="bk">
@@ -277,11 +233,11 @@ export default function BookingPanel({ name, email, calendly, active, onClose }:
           <li className="bk-tz"><Icon d={ICON.globe} />{tzShort}</li>
         </ul>
         <p className="bk-about">A short intro call. Tell me what you want to build and we will work out the next step.</p>
-        {chosen !== null && (
+        {slot !== null && (
           <div className="bk-chosen" aria-live="polite">
-            <span className="label">{done ? "Booked" : "Your time"}</span>
-            <b>{dayShort(chosen)}</b>
-            <span>{timeLabel(chosen)} – {timeLabel(chosen + minutes * 60_000)}</span>
+            <span className="label">Your time</span>
+            <b>{dayShort(slot)}</b>
+            <span>{timeLabel(slot)} – {timeLabel(slot + minutes * 60_000)}</span>
           </div>
         )}
         <ol className="bk-steps" aria-label="Progress">
