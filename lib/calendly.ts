@@ -108,7 +108,6 @@ export async function bookSlot(link: string, i: { start: number; name: string; e
       invitee: { name: i.name, email: i.email, timezone: i.tz || "UTC" },
       ...(withLocation ? { location: { kind } } : {}),
       ...(qa.length ? { questions_and_answers: qa } : {}),
-      tracking: { utm_source: "hamza-01.space", utm_medium: "booking-panel" },
     }),
   });
   if (r.status === 201) {
