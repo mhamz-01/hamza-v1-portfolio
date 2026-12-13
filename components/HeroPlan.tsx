@@ -13,8 +13,9 @@ export default function HeroPlan() {
   useIsoLayoutEffect(() => {
     const d = document.documentElement;
     d.classList.add("dotname-plan");
+    d.classList.remove("name-fallback");
     // never leave the page hidden if the dots don't take over
-    const t = window.setTimeout(() => { if (!d.classList.contains("dotname")) d.classList.remove("dotname-plan"); }, 8000);
+    const t = window.setTimeout(() => { if (!d.classList.contains("dotname")) { d.classList.remove("dotname-plan"); d.classList.add("name-fallback"); } }, 8000);
     return () => window.clearTimeout(t);
   }, []);
   return null;

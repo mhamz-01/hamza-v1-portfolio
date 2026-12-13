@@ -344,7 +344,7 @@ export default function DotField() {
       renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: "high-performance" });
     } catch {
       el.dataset.fallback = "1";
-      root.classList.remove("dotname-plan"); // no dots: show the text name
+      root.classList.remove("dotname-plan"); root.classList.add("name-fallback"); // no dots: show the text name
       endIntro();
       return;
     }
@@ -512,7 +512,7 @@ export default function DotField() {
       const built = buildName(h1, camera);
       if (!built) { // keep the sphere and show the text name
         mat.uniforms.uWrite.value = 1;
-        if (!nameReady) root.classList.remove("dotname-plan");
+        if (!nameReady) { root.classList.remove("dotname-plan"); root.classList.add("name-fallback"); }
         announceName();
         return;
       }
@@ -534,9 +534,10 @@ export default function DotField() {
         if (document.readyState === "complete") res(); else window.addEventListener("load", () => res(), { once: true });
       });
       const minLoader = new Promise<void>((res) => window.setTimeout(res, reduce ? 0 : 1100));
-      Promise.all([document.fonts.ready, pageLoaded, minLoader]).then(() => applyName(true)).catch(() => { mat.uniforms.uWrite.value = 1; root.classList.remove("dotname-plan"); announceName(); });
+      Promise.all([document.fonts.ready, pageLoaded, minLoader]).then(() => applyName(true)).catch(() => { mat.uniforms.uWrite.value = 1; root.classList.remove("dotname-plan"); root.classList.add("name-fallback"); announceName(); });
     } else {
       root.classList.remove("dotname-plan");
+      root.classList.add("name-fallback");
       announceName();
     }
     let resizeT = 0;
@@ -637,7 +638,7 @@ export default function DotField() {
       cancelAnimationFrame(raf);
       window.clearTimeout(resizeT);
       window.removeEventListener("resize", onNameResize);
-      root.classList.remove("dotname", "dotname-on", "dotname-plan", "name-done");
+      root.classList.remove("dotname", "dotname-on", "dotname-plan", "name-done", "name-fallback");
       unlock();
       skipBtn?.removeEventListener("click", skip);
       if (intro.active) clearIntroClasses(); // leaving mid-intro must never leave the page locked

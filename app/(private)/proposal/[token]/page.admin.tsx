@@ -22,8 +22,9 @@ export const metadata: Metadata = {
 
 export default async function ProposalPage({ params }: { params: Promise<{ token: string }> }) {
   const token = (await params).token;
-  const p = await getProposalByToken(token);
-  const admin = !!(await getSession()); // you, signed in: you can preview even a switched-off proposal
+  // independent lookups: run them together instead of one after the other
+  const [p, session] = await Promise.all([getProposalByToken(token), getSession()]);
+  const admin = !!session; // you, signed in: you can preview even a switched-off proposal
   if (!p || (!p.active && !admin)) notFound();
   return (
     <ProposalView

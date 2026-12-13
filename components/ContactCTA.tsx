@@ -2,8 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import BookingPanel from "@/components/BookingPanel";
+import dynamic from "next/dynamic";
 import { track } from "@/lib/analytics";
+
+// The calendar is only needed once someone opens the booking window, so it gets its own chunk.
+const BookingPanel = dynamic(() => import("@/components/BookingPanel"), {
+  ssr: false,
+  loading: () => <div className="skel" style={{ height: 320, margin: 24 }} aria-busy="true" />,
+});
 
 type Props = { email: string | null; name: string; calendly: string };
 

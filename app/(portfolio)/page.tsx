@@ -1,5 +1,5 @@
 import Link from "next/link";
-import DotField from "@/components/DotField";
+import DotField from "@/components/LazyDotField";
 import HeroPlan from "@/components/HeroPlan";
 import ScrollFX from "@/components/ScrollFX";
 import RotatingWords from "@/components/RotatingWords";
@@ -113,10 +113,14 @@ export default async function Home() {
       <main id="main">
         {/* 00 HERO: the name is written in dots first (three.js, components/DotField.tsx), then the title and what he does arrive. Everything else is below, on scroll. */}
         <section id="top" className="hero" data-scene="0" aria-labelledby="hero-title">
+          <div className="hero-loader" aria-hidden="true">
+            <span className="label">Loading</span>
+            <span className="hero-loader-bar" />
+          </div>
           <div className="wrap hero-grid">
             <div className="hero-copy">
               <p className="label" data-hero-in>{person.jobTitle} · {person.employer.name}</p>
-              <h1 id="hero-title" className="hero-name">
+              <h1 id="hero-title" className="hero-name hero-name-dots">
                 <span className="line">Muhammad</span>
                 <span className="line">Hamza</span>
               </h1>
