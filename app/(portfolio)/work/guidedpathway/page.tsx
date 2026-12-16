@@ -3,7 +3,8 @@ import BrowserShots from "@/components/BrowserShots";
 import SystemStack from "@/components/SystemStack";
 import TopicCheckIn from "@/components/project/TopicCheckIn";
 import { ProjectCrumb, ProjectEnd } from "@/components/project/ProjectEnd";
-import { products, projectHref, type Phase } from "@/content/site";
+import ProjectSummary from "@/components/project/ProjectSummary";
+import { products, projectHref } from "@/content/site";
 import { projectGraph, toJsonLd } from "@/lib/structured-data";
 
 const p = products.find((x) => x.slug === "guidedpathway")!;
@@ -16,10 +17,6 @@ export const metadata: Metadata = {
   alternates: { canonical: projectHref(p.slug) },
   openGraph: { title: `${p.name}, a product by Muhammad Hamza`, description: p.summary, images: [{ url: `${S}m-home.webp`, width: 1728, height: 1080, alt: f.system![0].alt }] },
 };
-
-const phaseLabel: Record<Phase, string> = { discover: "Discover", design: "Design", build: "Build", ship: "Ship" };
-
-const before = ["Roll call, typed up later", "Payment screenshots in chat", "A list ticked off by hand", "A spreadsheet ledger", "No view of who stopped coming", "No budget for a course platform"];
 
 const shot = (key: string, label: string, alt: string) => ({ label, src: `${S}${key}.webp`, w: 1728, h: 1080, alt });
 
@@ -135,43 +132,13 @@ export default function GuidedPathwayPage() {
         </div>
       </section>
 
-      {/* BRIEF */}
-      <section className="wrap ef-brief" aria-label="Project brief">
-        <dl>
-          <div data-reveal><dt className="label">Built for</dt><dd>{f.audience}</dd></div>
-          <div data-reveal data-delay={0.06}><dt className="label">What it is</dt><dd>{p.summary}</dd></div>
-          <div data-reveal data-delay={0.12}><dt className="label">Stack</dt><dd>{p.stack.join(" · ")}</dd></div>
-          <div data-reveal data-delay={0.18}>
-            <dt className="label">My part</dt>
-            <dd><ul className="ef-phases">{p.phases.map((ph) => <li key={ph} className={`c-${ph}`}><span className="sq" aria-hidden="true" />{phaseLabel[ph]}</li>)}</ul></dd>
-          </div>
-        </dl>
-      </section>
-
-      {/* THE PROBLEM */}
-      <section className="wrap am-problem" aria-labelledby="gp-problem-title">
-        <div>
-          <p className="label c-discover">The problem</p>
-          <h2 id="gp-problem-title" className="ef-h2">A circle that grew past its WhatsApp group</h2>
-          <p className="ef-lead">{f.pain}</p>
-          <p className="ef-answer am-answer">It started as a way to track who came and who paid. Then an online Tafsir course arrived with no budget. So the brief became one app that works on a phone, with a portal for each kind of person in the circle.</p>
-        </div>
-        <div className="am-swap" data-reveal>
-          <div className="am-before">
-            <p className="label">Before</p>
-            <ul>{before.map((b) => <li key={b}>{b}</li>)}</ul>
-          </div>
-          <div className="am-after">
-            <p className="label c-discover">After</p>
-            <ul>
-              <li><span className="sq" aria-hidden="true" />Manager portal</li>
-              <li><span className="sq" aria-hidden="true" />Volunteer portal</li>
-              <li><span className="sq" aria-hidden="true" />Student portal</li>
-            </ul>
-            <p className="am-after-note">Plus two public sign-up pages that need no login: the Tafsir course and sports events.</p>
-          </div>
-        </div>
-      </section>
+      {/* SUMMARY: what, why, result, link */}
+      <ProjectSummary
+        what="I built a phone-first app for a weekly study circle, with manager, volunteer and student portals."
+        why="Attendance was a typed-up roll call and contributions were payment screenshots in chat. One app on free tiers replaces both."
+        result="Since August 2026, volunteers check themselves in and send receipts for a manager to approve."
+        link={{ href: "https://www.guided-pathway.online", note: "(the portals are private)" }}
+      />
 
       {/* LANDING PAGE: the public front door */}
       <section className="wrap am-eng" id="gp-landing" aria-labelledby="gp-landing-title">
@@ -238,18 +205,6 @@ export default function GuidedPathwayPage() {
             ))}
           </ol>
         </figure>
-      </section>
-
-      {/* STATUS */}
-      <section className="wrap am-status" aria-labelledby="gp-status-title">
-        <p className="label">Where it is now</p>
-        <h2 id="gp-status-title" className="ef-h2">In production, and still growing</h2>
-        <ol className="am-versions">
-          <li className="is-done" data-reveal><span className="label">Aug 2026</span><strong>Attendance and contributions</strong><span>Topic check-in, receipt review and the ledger replaced the roll call and the payment screenshots.</span></li>
-          <li className="is-done" data-reveal data-delay={0.06}><span className="label">Then</span><strong>The online Tafsir course</strong><span>Sign-ups, logins by email, lectures, streaks and Q&amp;A, with no paid learning platform.</span></li>
-          <li className="is-now" data-reveal data-delay={0.12}><span className="label">Now</span><strong>Reminders and sports events</strong><span>A daily email job, and public sign-ups with posters that draw themselves.</span></li>
-        </ol>
-        <p className="am-outcome">{p.outcome}</p>
       </section>
 
       <ProjectEnd slug={p.slug} />

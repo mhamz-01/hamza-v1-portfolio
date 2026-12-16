@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ProjectCrumb, ProjectEnd } from "@/components/project/ProjectEnd";
-import { products, projectHref, type Phase } from "@/content/site";
+import ProjectSummary from "@/components/project/ProjectSummary";
+import { products, projectHref } from "@/content/site";
 import { projectGraph, toJsonLd } from "@/lib/structured-data";
 
 const p = products.find((x) => x.slug === "forty")!;
@@ -13,7 +14,6 @@ export const metadata: Metadata = {
   openGraph: { title: `${p.name}, a mobile app by Muhammad Hamza`, description: p.summary, images: [{ url: "/work/covers/forty.webp", width: 780, height: 1688, alt: f.intro!.alt }] },
 };
 
-const phaseLabel: Record<Phase, string> = { discover: "Discover", design: "Design", build: "Build", ship: "Ship" };
 const S = "/work/forty/";
 
 // The landscape, far to near: each layer of the plan is a place you can see
@@ -121,26 +121,19 @@ export default function FortyPage() {
         </div>
       </section>
 
-      {/* BRIEF */}
-      <section className="wrap ef-brief" aria-label="Project brief">
-        <dl>
-          <div data-reveal><dt className="label">Built for</dt><dd>{f.audience}</dd></div>
-          <div data-reveal data-delay={0.06}><dt className="label">What it is</dt><dd>{p.summary}</dd></div>
-          <div data-reveal data-delay={0.12}><dt className="label">Stack</dt><dd>{p.stack.join(" · ")}</dd></div>
-          <div data-reveal data-delay={0.18}>
-            <dt className="label">My part</dt>
-            <dd><ul className="ef-phases">{p.phases.map((ph) => <li key={ph} className={`c-${ph}`}><span className="sq" aria-hidden="true" />{phaseLabel[ph]}</li>)}</ul></dd>
-          </div>
-        </dl>
-      </section>
+      {/* SUMMARY: what, why, result, link */}
+      <ProjectSummary
+        what="I built Forty, a mobile app that turns a 10-year vision into one to three steps a day."
+        why="Vision boards never say what to do this morning, and to-do apps never show where it leads. So every step names the part of the plan it moves."
+        result="15 screens are rebuilt in React Native with 85 client tests; it is not launched yet."
+        link={{ none: "the app is not in the stores yet." }}
+      />
 
-      {/* PROBLEM + IDEA: two traps, then the plan as a landscape, far to near */}
+      {/* THE IDEA: the plan as a landscape, far to near */}
       <section className="wrap fy-idea" aria-labelledby="fy-problem">
         <div>
-          <p className="label c-signal">The problem</p>
-          <h2 id="fy-problem" className="ef-h2">Inspired, or busy. Rarely both.</h2>
-          <p className="ef-lead">{f.pain}</p>
-          <p className="ef-answer">Forty links every daily step to a layer of the long-term plan, and shows the whole plan as one picture.</p>
+          <p className="label c-signal">The idea</p>
+          <h2 id="fy-problem" className="ef-h2">The whole plan as one picture.</h2>
         </div>
         <figure className="fy-layers" data-reveal aria-labelledby="fy-layers-cap">
           <figcaption id="fy-layers-cap" className="label">The plan, far to near</figcaption>
@@ -156,33 +149,6 @@ export default function FortyPage() {
             ))}
           </ol>
         </figure>
-      </section>
-
-      {/* THE APPROACH: as tickets moving to Done (same board as the other case studies) */}
-      <section className="wrap ef-approach" aria-labelledby="fy-approach-title">
-        <p className="label">The approach</p>
-        <h2 id="fy-approach-title" className="ef-h2">Built to bring you back, not to punish you</h2>
-        <div className="ef-lanes">
-          <div className="ef-lane-heads" aria-hidden="true">
-            <span className="label">To do</span><span className="label">Doing</span><span className="label">Done</span>
-          </div>
-          <ol>
-            {f.approach.map((a, i) => (
-              <li key={a.k} className="ef-row">
-                <article className="ef-ticket" data-state="done">
-                  <div className="ef-card">
-                    <p className="ef-ticket-top label">
-                      <span>FY-{String(i + 1).padStart(2, "0")}</span>
-                      <span className="ef-status">Done</span>
-                    </p>
-                    <h3>{a.k}</h3>
-                    <p>{a.v}</p>
-                  </div>
-                </article>
-              </li>
-            ))}
-          </ol>
-        </div>
       </section>
 
       {/* SCREENS: all fifteen, in three rows you can scroll sideways */}
@@ -263,17 +229,6 @@ export default function FortyPage() {
           <tbody>{rules.map((r) => <tr key={r.r}><td>{r.r}</td><td><code>{r.w}</code></td></tr>)}</tbody>
         </table>
         <p className="fy-tests">85 client tests (Jest + jest-expo) cover dates across daylight-saving changes, quarter arithmetic, the planning limits, landscape geometry, encryption (round trip, unique nonces, tamper rejection) and a full sync round trip. Type-check and lint pass with zero issues.</p>
-      </section>
-
-      {/* STATUS */}
-      <section className="wrap am-status" aria-labelledby="fy-status-title">
-        <p className="label">Where it is now</p>
-        <h2 id="fy-status-title" className="ef-h2">Built, and getting ready to launch</h2>
-        <ol className="am-versions">
-          <li className="is-done" data-reveal><span className="label">Done</span><strong>The app, 15 screens</strong><span>Runs in Expo Go, with encrypted local storage done and tested.</span></li>
-          <li className="is-done" data-reveal data-delay={0.06}><span className="label">Built</span><strong>Encrypted sync and the backend</strong><span>Express and Supabase, tested against fakes. Device testing and a live Supabase project come next.</span></li>
-          <li className="is-now" data-reveal data-delay={0.12}><span className="label">Next</span><strong>Deploy and launch</strong><span>AWS Lambda and API Gateway through SAM, deployed from GitHub Actions, then the stores.</span></li>
-        </ol>
       </section>
 
       <ProjectEnd slug={p.slug} />

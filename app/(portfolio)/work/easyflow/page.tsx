@@ -3,7 +3,8 @@ import Link from "next/link";
 import BrowserShots from "@/components/BrowserShots";
 import ModuleTour, { type Module } from "@/components/project/ModuleTour";
 import { ProjectCrumb, ProjectEnd } from "@/components/project/ProjectEnd";
-import { products, isPlaceholder, projectHref, type Phase } from "@/content/site";
+import ProjectSummary from "@/components/project/ProjectSummary";
+import { products, isPlaceholder, projectHref } from "@/content/site";
 import { projectGraph, toJsonLd } from "@/lib/structured-data";
 
 const p = products.find((x) => x.slug === "easyflow")!;
@@ -15,15 +16,6 @@ export const metadata: Metadata = {
   alternates: { canonical: projectHref(p.slug) },
   openGraph: { title: `${p.name}, a product by Muhammad Hamza`, description: p.summary, images: [{ url: f.images[0].src, width: f.images[0].w, height: f.images[0].h, alt: f.images[0].alt }] },
 };
-
-const phaseLabel: Record<Phase, string> = { discover: "Discover", design: "Design", build: "Build", ship: "Ship" };
-
-// The four tools a small team usually stitches together, plus the noise of the "do everything" ones (decorative, it scatters on scroll)
-const clutter = [
-  "Tasks app", "Docs app", "Whiteboard app", "Chat app", "4 logins", "4 billing seats", "4 permission models",
-  "Pasted links", "Custom fields", "Automations ▾", "Views ▾", "Integrations", "Permission schemes", "Templates ▾", "Admin", "Lost context",
-];
-const core = ["Projects", "Tasks", "Docs", "Whiteboards", "Chat"];
 
 const A = "/work/easyflow-app/";
 
@@ -131,39 +123,13 @@ export default function EasyFlowPage() {
         </div>
       </section>
 
-      {/* BRIEF: four facts in one strip */}
-      <section className="wrap ef-brief" aria-label="Project brief">
-        <dl>
-          <div data-reveal><dt className="label">Built for</dt><dd>{f.audience}</dd></div>
-          <div data-reveal data-delay={0.06}><dt className="label">What it is</dt><dd>{p.summary}</dd></div>
-          <div data-reveal data-delay={0.12}><dt className="label">Stack</dt><dd>{p.stack.join(" · ")}</dd></div>
-          <div data-reveal data-delay={0.18}>
-            <dt className="label">My part</dt>
-            <dd><ul className="ef-phases">{p.phases.map((ph) => <li key={ph} className={`c-${ph}`}><span className="sq" aria-hidden="true" />{phaseLabel[ph]}</li>)}</ul></dd>
-          </div>
-        </dl>
-      </section>
-
-      {/* THE PROBLEM: clutter on screen, scattered by scroll, leaving only what a team needs */}
-      <section className="ef-declutter" aria-labelledby="ef-problem">
-        <div className="wrap ef-declutter-in">
-          <div className="ef-problem-text">
-            <p className="label c-signal">The problem</p>
-            <h2 id="ef-problem" className="ef-h2">Four tools for one piece of work.</h2>
-            <p className="ef-lead">{f.pain}</p>
-            <p className="ef-answer">EasyFlow puts tasks, docs, whiteboards and chat in one app, with one login and one set of permissions.</p>
-          </div>
-          <div className="ef-stage" aria-hidden="true">
-            <div className="ef-noise">
-              {clutter.map((c, i) => <span key={c} style={{ ["--i" as string]: i }}>{c}</span>)}
-            </div>
-            <div className="ef-clean">
-              <p className="label">Your workspace</p>
-              <ul>{core.map((c) => <li key={c}><span className="sq" />{c}</li>)}</ul>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* SUMMARY: what, why, result, link */}
+      <ProjectSummary
+        what="I built EasyFlow, one workspace for a small team’s tasks, docs, whiteboards and chat, as a final-year project led by Muhammad Afaq Ali."
+        why="Rather than juggling four tools, we chose one space with a simple user experience. It keeps a team focused on results."
+        result="It is live and free to use, and a task or doc shared into chat shows up as a live card."
+        link={{ href: p.url! }}
+      />
 
       {/* THE MODULES: one real screen each, a taste rather than a manual */}
       <section className="wrap ef-modules" id="ef-modules" aria-labelledby="ef-modules-title">

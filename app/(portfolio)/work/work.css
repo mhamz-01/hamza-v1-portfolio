@@ -45,61 +45,17 @@
 .ef-shot { margin-top: clamp(48px, 7vw, 96px); transform-origin: 50% 100%; }
 .ef-shot .browser { box-shadow: 0 80px 160px -60px color-mix(in srgb, var(--build) 60%, transparent), 0 30px 60px -30px #000; }
 
-.ef-brief { margin-top: clamp(64px, 8vw, 120px); }
-.ef-brief dl { display: grid; grid-template-columns: 1.1fr 1.3fr 0.8fr 0.7fr; gap: 28px; }
-.ef-brief dl > div { border-top: 1px solid var(--hair-2); padding-top: 14px; }
-.ef-brief dd { margin-top: 8px; font-size: 15px; color: var(--text-2); line-height: 1.55; }
-.ef-phases { list-style: none; padding: 0; display: grid; gap: 6px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
-.ef-phases li { display: flex; align-items: center; gap: 8px; }
+/* the project in four lines: What, Why, Result, Link */
+.pj-sum { margin-top: clamp(64px, 8vw, 120px); }
+.pj-sum dl { border-bottom: 1px solid var(--hair-2); }
+.pj-sum dl > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 8px 28px; align-items: baseline; border-top: 1px solid var(--hair-2); padding: 18px 0; }
+.pj-sum dd { font-size: clamp(17px, 1.5vw, 20px); line-height: 1.5; color: var(--text-2); max-width: 68ch; }
+.pj-sum a { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 520px) { .pj-sum dl > div { grid-template-columns: minmax(0, 1fr); } }
 .ef-h2 { font-family: var(--font-heading); font-weight: 500; font-size: clamp(30px, 3.6vw, 54px); line-height: 1.06; letter-spacing: -0.03em; margin: 12px 0 24px; max-width: 16ch; }
 .ef-h2-sm { font-size: clamp(26px, 2.6vw, 38px); }
 
-/* the problem: a pile of settings that scatters, leaving a clean workspace */
-.ef-declutter { padding: clamp(100px, 12vw, 160px) 0; }
-.ef-declutter-in { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
 .ef-lead { color: var(--text-2); font-size: 17px; max-width: 46ch; }
-.ef-answer { margin-top: 22px; font-family: var(--font-heading); font-size: 20px; line-height: 1.35; padding-left: 16px; border-left: 2px solid var(--signal); max-width: 34ch; }
-.ef-stage { position: relative; height: clamp(360px, 40vw, 500px); border: 1px solid var(--hair); border-radius: 14px; background: color-mix(in srgb, var(--surface-1) 80%, transparent); overflow: hidden; display: grid; place-items: center; }
-.ef-noise { position: absolute; inset: 18px; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 8px; }
-.ef-noise span { font: 12px/1 var(--font-mono); letter-spacing: 0.04em; text-transform: uppercase; padding: 9px 11px; border: 1px solid var(--hair-2); border-radius: 6px; background: var(--surface-2); color: var(--text-2); white-space: nowrap; }
-.reduce .ef-noise span, html:not(.js) .ef-noise span { opacity: 0.25; text-decoration: line-through; }
-.ef-clean { position: relative; z-index: 1; padding: 22px 26px; border: 1px solid var(--signal); border-radius: 12px; background: var(--surface-0); min-width: 240px; box-shadow: 0 30px 80px -30px color-mix(in srgb, var(--signal) 50%, transparent); }
-.ef-clean ul { list-style: none; padding: 0; margin-top: 12px; display: grid; gap: 10px; font-family: var(--font-heading); font-size: 22px; }
-.ef-clean li { display: flex; align-items: center; gap: 12px; }
-.ef-clean .sq { color: var(--signal); }
-@media (min-width: 900px) { .js:not(.reduce) .ef-declutter { min-height: 100svh; display: flex; align-items: center; padding: 90px 0; } }
-
-/* the approach as a board: To do / Doing / Done; tickets walk across as you scroll */
-.ef-approach { padding: clamp(60px, 8vw, 120px) 0 clamp(60px, 8vw, 110px); }
-.ef-lanes { position: relative; border: 1px solid var(--hair); border-radius: 14px; padding: 14px; background: color-mix(in srgb, var(--surface-1) 75%, transparent); }
-.ef-lanes::before, .ef-lanes::after { content: ""; position: absolute; top: 14px; bottom: 14px; width: 1px; background: var(--hair); }
-.ef-lanes::before { left: calc(14px + (100% - 28px) / 3); }
-.ef-lanes::after { left: calc(14px + (100% - 28px) * 2 / 3); }
-.ef-lane-heads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: 4px 0 14px; margin-bottom: 8px; border-bottom: 1px solid var(--hair); }
-.ef-lane-heads span { padding: 0 12px; }
-.ef-lane-heads span:nth-child(2) { color: var(--design); }
-.ef-lane-heads span:last-child { color: var(--live); }
-.ef-lanes ol { position: relative; z-index: 1; list-style: none; padding: 0; display: grid; gap: 4px; }
-.ef-ticket { width: calc(100% / 3); padding: 6px; transform: translateX(200%); }
-.ef-card { padding: 18px; border: 1px solid var(--hair-2); border-radius: 10px; background: var(--surface-0); display: grid; gap: 8px; transition: border-color 0.4s; }
-.ef-card h3 { font-family: var(--font-heading); font-weight: 500; font-size: 20px; line-height: 1.2; letter-spacing: -0.01em; }
-.ef-card > p:last-child { color: var(--text-2); font-size: 14px; line-height: 1.5; }
-.ef-ticket-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-.ef-status { padding: 4px 7px; border: 1px solid var(--hair-2); border-radius: 999px; transition: color 0.3s, border-color 0.3s; }
-.ef-ticket[data-state="doing"] .ef-status { color: var(--design); border-color: currentColor; }
-.ef-ticket[data-state="done"] .ef-status { color: var(--live); border-color: currentColor; }
-.ef-ticket[data-state="done"] .ef-card { border-color: color-mix(in srgb, var(--live) 40%, var(--hair-2)); }
-/* without scroll motion the board is shown finished: every ticket in Done, as a grid */
-html:not(.js) .ef-lanes ol, .reduce .ef-lanes ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-html:not(.js) .ef-ticket, .reduce .ef-ticket { width: 100%; transform: none; }
-html:not(.js) .ef-lanes::before, html:not(.js) .ef-lanes::after, .reduce .ef-lanes::before, .reduce .ef-lanes::after { display: none; }
-html:not(.js) .ef-lane-heads, .reduce .ef-lane-heads { grid-template-columns: 1fr; }
-html:not(.js) .ef-lane-heads span:not(:last-child), .reduce .ef-lane-heads span:not(:last-child) { display: none; }
-@media (max-width: 759px) {
-  .ef-lanes ol { grid-template-columns: 1fr !important; }
-  .ef-lanes::before, .ef-lanes::after, .ef-lane-heads { display: none; }
-  .ef-ticket { width: 100%; transform: none; padding: 4px 0; }
-}
 
 /* what's inside: a checklist that ticks itself off; the architecture beside it */
 .ef-inside { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 5vw, 80px); align-items: start; }
@@ -114,11 +70,7 @@ html:not(.js) .ef-lane-heads span:not(:last-child), .reduce .ef-lane-heads span:
 .ef-inside .arch figcaption { margin-bottom: 16px; }
 .ef-outcome { margin-top: 80px; }
 .ef-outcome p:last-child { font-style: italic; font-size: clamp(24px, 3vw, 40px); line-height: 1.2; margin-top: 10px; }
-@media (max-width: 899px) {
-  .ef-brief dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ef-declutter-in, .ef-inside { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 520px) { .ef-brief dl { grid-template-columns: 1fr; } }
+@media (max-width: 899px) { .ef-inside { grid-template-columns: minmax(0, 1fr); } }
 
 /* ==========================================================================
    WHITEBOARD: the whole page sits on a dotted canvas
@@ -296,7 +248,6 @@ html:not(.js) .ef-lane-heads span:not(:last-child), .reduce .ef-lane-heads span:
 }
 @media (max-width: 520px) { .ed-tools b:nth-child(n + 9), .ed-tools i:nth-of-type(n + 3) { display: none; } }
 
-
 /* architecture: three layers left to right, a live channel underneath */
 .arch { margin: 0; padding: 24px; border: 1px solid var(--hair-2); border-radius: 12px; background: color-mix(in srgb, var(--surface-1) 88%, transparent); backdrop-filter: blur(6px); }
 .arch-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; }
@@ -322,14 +273,12 @@ html:not(.js) .ef-lane-heads span:not(:last-child), .reduce .ef-lane-heads span:
   .arch-rt::before { left: 24px; } .arch-rt::after { display: none; }
 }
 
-
 /* ==========================================================================
    AL-MAHDRAH: one academy, three surfaces, linked. Teal and gold, like the academy.
    ========================================================================== */
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .am-page { background: radial-gradient(ellipse 80% 40% at 75% 0%, color-mix(in srgb, var(--discover) 14%, transparent), transparent 70%), radial-gradient(ellipse 50% 30% at 10% 30%, color-mix(in srgb, var(--design) 7%, transparent), transparent 70%); }
 .am-name { font-size: clamp(52px, 11vw, 190px); overflow-wrap: anywhere; }
-.am-answer { border-left-color: var(--discover); max-width: 42ch; }
 .am-mock-note { margin-top: 14px; text-align: center; }
 .am-mock-note a { color: var(--text-2); text-decoration: none; } .am-mock-note a:hover { color: var(--text); }
 .am-try-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 48px; align-items: end; margin-bottom: 28px; }
@@ -359,19 +308,6 @@ html:not(.js) .ef-lane-heads span:not(:last-child), .reduce .ef-lane-heads span:
 .am-float-admin strong { font-size: 16px; }
 @media (max-width: 899px) { .am-float-admin { display: none; } .am-float-remind { top: auto; bottom: -6%; right: 0; width: 220px; } }
 @media (max-width: 560px) { .am-hero-stage { padding: 0 0 60px; } .am-float-remind { display: none; } }
-
-/* the problem: scattered tools struck off, three surfaces left */
-.am-problem { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 5vw, 80px); align-items: center; padding: clamp(100px, 12vw, 160px) 0 clamp(40px, 6vw, 80px); }
-.am-swap { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
-.am-before, .am-after { padding: 22px; border-radius: 14px; border: 1px solid var(--hair); background: color-mix(in srgb, var(--surface-1) 80%, transparent); }
-.am-before ul { margin-top: 12px; display: grid; gap: 8px; }
-.am-before li { font: 12px/1.3 var(--font-mono); letter-spacing: 0.03em; text-transform: uppercase; padding: 9px 11px; border: 1px dashed var(--hair-2); border-radius: 6px; color: var(--text-3); text-decoration: line-through; text-decoration-color: var(--signal); transition: color 0.4s, text-decoration-color 0.4s; }
-.am-before li.is-on { color: var(--text-2); text-decoration-color: transparent; }
-.am-after { position: relative; border-color: var(--discover); background: var(--surface-0); box-shadow: 0 30px 80px -30px color-mix(in srgb, var(--discover) 45%, transparent); display: flex; flex-direction: column; }
-.am-after ul { margin-top: 14px; display: grid; gap: 12px; font-family: var(--font-heading); font-size: 22px; }
-.am-after li { display: flex; align-items: center; gap: 12px; }
-.am-after .sq { color: var(--discover); }
-.am-after-note { margin-top: auto; padding-top: 18px; font-size: 14px; color: var(--text-2); }
 
 /* the public site: a tilted wall of pages, each column drifting at its own speed */
 .am-site { padding: clamp(60px, 8vw, 110px) 0; }
@@ -573,22 +509,7 @@ html:not(.js) .ef-lane-heads span:not(:last-child), .reduce .ef-lane-heads span:
 @media (max-width: 999px) { .am-eng-head { grid-template-columns: minmax(0, 1fr); } .am-eng-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .am-eng-grid { grid-template-columns: minmax(0, 1fr); } }
 
-/* status: shipped, now, next */
-.am-status { padding-top: clamp(100px, 12vw, 160px); }
-.am-versions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.am-versions li { display: grid; gap: 8px; align-content: start; padding: 22px; border: 1px solid var(--hair); border-radius: 12px; background: color-mix(in srgb, var(--surface-1) 85%, transparent); }
-.am-versions strong { font-family: var(--font-heading); font-weight: 500; font-size: 21px; line-height: 1.2; }
-.am-versions li > span:last-child { color: var(--text-2); font-size: 15px; line-height: 1.5; }
-.am-versions .is-done { border-color: color-mix(in srgb, var(--live) 45%, var(--hair)); }
-.am-versions .is-done .label { color: var(--live); }
-.am-versions .is-now { border-color: var(--discover); box-shadow: 0 30px 70px -40px color-mix(in srgb, var(--discover) 60%, transparent); }
-.am-versions .is-now .label { color: var(--discover); }
-.am-versions li:last-child { border-style: dashed; }
-.am-outcome { margin-top: 48px; max-width: 34ch; font-family: var(--font-heading); font-size: clamp(22px, 2.6vw, 34px); line-height: 1.25; letter-spacing: -0.02em; padding-left: 18px; border-left: 2px solid var(--design); }
-@media (max-width: 899px) {
-  .am-problem, .am-swap, .am-try-head { grid-template-columns: minmax(0, 1fr); }
-  .am-versions { grid-template-columns: minmax(0, 1fr); }
-}
+@media (max-width: 899px) { .am-try-head { grid-template-columns: minmax(0, 1fr); } }
 
 /* ───────── GuidedPathway ───────── */
 .gp-page { --gp-teal: #1b7a78; --gp-ink: #0f4a52; --gp-apricot: #f08a4b; --gp-mist: #eef5f4;
@@ -603,7 +524,6 @@ html:not(.js) .ef-lane-heads span:not(:last-child), .reduce .ef-lane-heads span:
 .gp-page .am-door-login { background: var(--gp-ink); }
 .gp-float-pay { border-left-color: var(--gp-apricot); }
 .gp-float-pay .am-float-k { color: var(--gp-teal); }
-.gp-page .am-versions li:last-child { border-style: solid; }
 
 /* a phone frame, used in the hero and the phone row */
 .gp-phone { margin: 0; display: grid; gap: 10px; justify-items: center; }

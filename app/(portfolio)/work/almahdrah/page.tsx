@@ -3,7 +3,8 @@ import BrowserShots from "@/components/BrowserShots";
 import SystemStack from "@/components/SystemStack";
 import StreakDemo from "@/components/project/StreakDemo";
 import { ProjectCrumb, ProjectEnd } from "@/components/project/ProjectEnd";
-import { products, projectHref, type Phase } from "@/content/site";
+import ProjectSummary from "@/components/project/ProjectSummary";
+import { products, projectHref } from "@/content/site";
 import { projectGraph, toJsonLd } from "@/lib/structured-data";
 
 const p = products.find((x) => x.slug === "almahdrah")!;
@@ -16,11 +17,6 @@ export const metadata: Metadata = {
   alternates: { canonical: projectHref(p.slug) },
   openGraph: { title: `${p.name}, a product by Muhammad Hamza`, description: p.summary, images: [{ url: `${S}s-home-dark.webp`, width: 1728, height: 1080, alt: f.system![2].alt }] },
 };
-
-const phaseLabel: Record<Phase, string> = { discover: "Discover", design: "Design", build: "Build", ship: "Ship" };
-
-// How the academy ran before: scattered across tools nobody owned
-const before = ["Chat groups for notices", "Forms for sign-ups", "Spreadsheets for students", "Links sent one by one", "Attendance from memory", "Reminders by hand"];
 
 // The two portals, with the demo account's screens in both themes
 const themed = (key: string, label: string, alt: string) => ({ label, src: `${S}${key}-light.webp`, srcDark: `${S}${key}-dark.webp`, w: 1728, h: 1080, alt });
@@ -115,43 +111,13 @@ export default function AlMahdrahPage() {
         </div>
       </section>
 
-      {/* BRIEF */}
-      <section className="wrap ef-brief" aria-label="Project brief">
-        <dl>
-          <div data-reveal><dt className="label">Built for</dt><dd>{f.audience}</dd></div>
-          <div data-reveal data-delay={0.06}><dt className="label">What it is</dt><dd>{p.summary}</dd></div>
-          <div data-reveal data-delay={0.12}><dt className="label">Stack</dt><dd>{p.stack.join(" · ")}</dd></div>
-          <div data-reveal data-delay={0.18}>
-            <dt className="label">My part</dt>
-            <dd><ul className="ef-phases">{p.phases.map((ph) => <li key={ph} className={`c-${ph}`}><span className="sq" aria-hidden="true" />{phaseLabel[ph]}</li>)}</ul></dd>
-          </div>
-        </dl>
-      </section>
-
-      {/* THE PROBLEM: six scattered tools, struck off one by one, become one system */}
-      <section className="wrap am-problem" aria-labelledby="am-problem-title">
-        <div>
-          <p className="label c-discover">The problem</p>
-          <h2 id="am-problem-title" className="ef-h2">Classes every week. No system behind them.</h2>
-          <p className="ef-lead">{f.pain}</p>
-          <p className="ef-answer am-answer">The deeper problem was the drop-off: miss one class, fall behind, quietly stop coming. So the brief became: one place for the academy, a reason to come back every week, and a running cost close to zero.</p>
-        </div>
-        <div className="am-swap" data-reveal>
-          <div className="am-before">
-            <p className="label">Before</p>
-            <ul>{before.map((b) => <li key={b}>{b}</li>)}</ul>
-          </div>
-          <div className="am-after">
-            <p className="label c-discover">After</p>
-            <ul>
-              <li><span className="sq" aria-hidden="true" />Public site</li>
-              <li><span className="sq" aria-hidden="true" />Student portal</li>
-              <li><span className="sq" aria-hidden="true" />Admin portal</li>
-            </ul>
-            <p className="am-after-note">One app, one database. Every action on one side shows up on the other.</p>
-          </div>
-        </div>
-      </section>
+      {/* SUMMARY: what, why, result, link */}
+      <ProjectSummary
+        what="I built a learning platform for Al-Mahdrah Islamic Academy: a public site, a student portal and an admin panel in one app."
+        why="Weekly classes ran on forms, chat groups and memory, and a paid LMS cost too much. So it is serverless, with no idle server on the bill."
+        result="5–15 students open it every day to watch lectures and mark attendance."
+        link={{ href: p.url! }}
+      />
 
       {/* TWO PORTALS: the sign-in doors, and what is behind each one */}
       <section className="wrap am-portals" id="am-portals" aria-labelledby="am-portals-title">
@@ -218,18 +184,6 @@ export default function AlMahdrahPage() {
             ))}
           </ol>
         </figure>
-      </section>
-
-      {/* STATUS: live, and still being improved */}
-      <section className="wrap am-status" aria-labelledby="am-status-title">
-        <p className="label">Where it is now</p>
-        <h2 id="am-status-title" className="ef-h2">In use every day, and still getting better</h2>
-        <ol className="am-versions">
-          <li className="is-done" data-reveal><span className="label">Jul 2026 → shipped</span><strong>From a landing page to a full LMS</strong><span>Built in stages: public site, both portals, streaks, catch-up, email reminders and the notes pipeline. Live at almahdrah.com.</span></li>
-          <li className="is-now" data-reveal data-delay={0.06}><span className="label">Now</span><strong>5–15 students a day</strong><span>Watching lectures, marking attendance, catching up. A feedback form inside the portal feeds each round of changes.</span></li>
-          <li data-reveal data-delay={0.12}><span className="label">Next</span><strong>Notes under every lecture</strong><span>The pipeline is built and costs about $0.17 an hour of lecture. Running it across every lesson waits on the budget.</span></li>
-        </ol>
-        <p className="am-outcome">{p.outcome}</p>
       </section>
 
       <ProjectEnd slug={p.slug} />

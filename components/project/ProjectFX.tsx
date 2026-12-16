@@ -43,51 +43,6 @@ export default function ProjectFX() {
 
       const mm = gsap.matchMedia();
 
-      // EasyFlow: the clutter scatters and leaves only what a team needs
-      const declutter = document.querySelector<HTMLElement>(".ef-declutter");
-      if (declutter) {
-        const noise = gsap.utils.toArray<HTMLElement>(".ef-noise span");
-        mm.add({ wide: "(min-width: 900px)", narrow: "(max-width: 899px)" }, (c) => {
-          const wide = c.conditions?.wide;
-          const tl = gsap.timeline({
-            scrollTrigger: wide
-              ? { trigger: declutter, start: "top top", end: "+=110%", pin: true, scrub: 0.6, anticipatePin: 1 }
-              : { trigger: ".ef-stage", start: "top 75%", end: "bottom 40%", scrub: 0.6 },
-          });
-          tl.fromTo(noise, { opacity: 1, x: 0, y: 0, rotate: (i) => (i % 2 ? -4 : 5) }, {
-            opacity: 0, ease: "power2.in", stagger: 0.03,
-            x: (i) => (i % 2 ? -1 : 1) * gsap.utils.random(140, 320),
-            y: (i) => (i % 3 === 0 ? -1 : 1) * gsap.utils.random(60, 200),
-            rotate: () => gsap.utils.random(-40, 40),
-          });
-          tl.fromTo(".ef-clean", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, ease: "power2.out", duration: 0.5 }, "-=0.35");
-          tl.fromTo(".ef-clean li", { opacity: 0, x: -12 }, { opacity: 1, x: 0, stagger: 0.08, duration: 0.3 }, "-=0.2");
-        });
-      }
-
-      // EasyFlow: each ticket walks To do → Doing → Done as you scroll
-      const lanes = document.querySelector<HTMLElement>(".ef-lanes");
-      if (lanes) {
-        mm.add("(min-width: 760px)", () => {
-          gsap.utils.toArray<HTMLElement>(".ef-ticket").forEach((t, i) => {
-            const status = t.querySelector<HTMLElement>(".ef-status");
-            gsap.fromTo(t, { x: 0, xPercent: 0 }, {
-              xPercent: 200, ease: "power1.inOut",
-              scrollTrigger: {
-                trigger: lanes, start: `top+=${i * 70} 75%`, end: `top+=${i * 70 + 260} 35%`, scrub: 0.6,
-                onUpdate: (s) => {
-                  const state = s.progress < 0.35 ? "todo" : s.progress < 0.97 ? "doing" : "done";
-                  if (t.dataset.state !== state) {
-                    t.dataset.state = state;
-                    if (status) status.textContent = state === "todo" ? "To do" : state === "doing" ? "Doing" : "Done";
-                  }
-                },
-              },
-            });
-          });
-        });
-      }
-
       // EasyFlow: the feature checklist ticks itself off
       gsap.utils.toArray<HTMLElement>(".ef-checks li").forEach((li) => {
         li.classList.add("is-off");
@@ -131,16 +86,6 @@ export default function ProjectFX() {
           scrollTrigger: { trigger: el.parentElement, start: "top 70%", end: "center 45%", scrub: 0.5 },
         });
       });
-
-      // Al-Mahdrah: the scattered tools get struck off one by one
-      const beforeItems = gsap.utils.toArray<HTMLElement>(".am-before li");
-      if (beforeItems.length) {
-        beforeItems.forEach((li) => li.classList.add("is-on"));
-        ScrollTrigger.create({
-          trigger: ".am-swap", start: "top 75%", end: "bottom 45%", scrub: true,
-          onUpdate: (s) => beforeItems.forEach((li, i) => li.classList.toggle("is-on", s.progress < (i + 1) / (beforeItems.length + 1))),
-        });
-      }
 
       // Al-Mahdrah: the student's path fills, ticking each stop as the line reaches it
       const amPath = document.querySelector<HTMLElement>(".am-path");
