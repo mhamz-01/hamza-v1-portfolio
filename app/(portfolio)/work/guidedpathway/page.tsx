@@ -23,6 +23,17 @@ const before = ["Roll call, typed up later", "Payment screenshots in chat", "A l
 
 const shot = (key: string, label: string, alt: string) => ({ label, src: `${S}${key}.webp`, w: 1728, h: 1080, alt });
 
+// The public landing page at guided-pathway.online: a scroll-driven story, then the programme and sign-ups
+const landing = [
+  shot("l-lost", "Lost", "Landing page opening: Surrounded by people. Still completely lost. A 3D figure stands in a crowd, surrounded by questions"),
+  shot("l-turn", "Turn", "Landing page story: Then something reaches him. The figure stands under a light beside an open Quran"),
+  shot("l-loop", "Loop", "Landing page story: And the loop begins. Phone screens circle the figure: inspired, try, slip, scroll, empty, again"),
+  shot("l-company", "Company", "Landing page story: Then he finds the right company. A teacher and a circle of companions linked together"),
+  shot("l-path", "Path", "Landing page story: That's when it finally sticks. Stepping stones lead away from the circle, above a photo of the group"),
+  shot("l-tafsir", "Tafsir", "Landing page section for the online Quran Tafsir course: one live class a week, free, with a register button"),
+  shot("l-join", "Join", "Landing page sign-ups: join the WhatsApp community, register for the Tafsir class or register for sports"),
+];
+
 const portals = [
   {
     id: "manager",
@@ -160,6 +171,14 @@ export default function GuidedPathwayPage() {
             <p className="am-after-note">Plus two public sign-up pages that need no login: the Tafsir course and sports events.</p>
           </div>
         </div>
+      </section>
+
+      {/* LANDING PAGE: the public front door */}
+      <section className="wrap am-eng" id="gp-landing" aria-labelledby="gp-landing-title">
+        <p className="label c-discover">The front door</p>
+        <h2 id="gp-landing-title" className="ef-h2">A landing page told as a story</h2>
+        <p className="pj-lead">Instead of a list of features, visitors scroll through one person’s story in 3D, from lost in a crowd to finding the right company. Then come the programme and the ways to join.</p>
+        <div data-reveal><BrowserShots shots={landing} url="https://www.guided-pathway.online" name="Landing page" /></div>
       </section>
 
       {/* THREE PORTALS: a sign-in door each, wiping away as you scroll */}

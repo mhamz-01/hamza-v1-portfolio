@@ -91,6 +91,15 @@ export default function Deck({ label, names, all = false, children }: { label: s
     };
   }, [on, label]);
 
+  // the card in focus opens its device only while the deck is on screen, so the cover is seen first
+  useEffect(() => {
+    const el = root.current;
+    if (!el || !on) return;
+    const io = new IntersectionObserver(([e]) => el.toggleAttribute("data-in-view", e.intersectionRatio >= 0.5), { threshold: [0, 0.5] });
+    io.observe(el);
+    return () => { io.disconnect(); el.removeAttribute("data-in-view"); };
+  }, [on]);
+
   const go = (i: number) => {
     const track = root.current?.querySelector<HTMLElement>(":scope > ul");
     const card = track?.children[Math.max(0, Math.min(count - 1, i))] as HTMLElement | undefined; // markers come after the cards
